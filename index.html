@@ -894,18 +894,18 @@
       <div class="bento-2">
         <article class="card card-featured">
           <div class="badges">
-            <span class="badge badge-green">● CI PASSING · v1.1.0</span>
+            <span class="badge badge-green">● CI PASSING · v1.2.0</span>
             <span class="badge">FREE · MIT LICENSE</span>
             <span class="badge badge-blue">ZERO DEPENDENCIES</span>
           </div>
           <h3 class="repo-h">haiwei971-ui/ai-verify-guards</h3>
           <p class="sec-p" style="margin-top:0">
-            My open-source verification CLI and Claude Code <code>PostToolUse</code> hook. Catches syntax breaks, hidden CRLF endings, non-strict JSON, Python <code>unittest.mock</code> missing-parens tautologies (new in <code>v1.1.0</code>), dropped files, false-green pipes, and leaked API secrets in logs.
+            My open-source verification CLI and Claude Code <code>PostToolUse</code> hook. Catches syntax breaks, hidden CRLF endings, non-strict JSON, Python test tautologies (<code>py-test</code>), silent runtime traps like <code>urljoin</code> base-path wipes (<code>py-silent</code> in <code>v1.2.0</code>), dropped files, false-green pipes, and leaked API secrets in logs.
           </p>
           <div class="mod-grid">
             <div class="mod">
               <code>bin/verify-ai.sh</code>
-              <span>Script syntax, CRLF, strict JSON, Python mock AST check (py-test), dir diff, regex &amp; pipefail runner.</span>
+              <span>Script syntax, CRLF, strict JSON, Python AST guards (py-test &amp; py-silent), dir diff, regex &amp; pipefail runner.</span>
             </div>
             <div class="mod">
               <code>bin/sanitize-log.sh</code>
@@ -913,11 +913,11 @@
             </div>
             <div class="mod">
               <code>hooks/claude-post-edit-verify.sh</code>
-              <span>Auto-validates edited .sh, .py, and .json files right after Claude Code writes.</span>
+              <span>Auto-validates edited .sh, .py (syntax + py-silent + py-test), and .json files right after Claude Code writes.</span>
             </div>
             <div class="mod">
               <code>tests/run_tests.sh</code>
-              <span>8 automated self-test suites verified on every commit via GitHub Actions.</span>
+              <span>10 automated self-test suites verified on every commit via GitHub Actions.</span>
             </div>
           </div>
           <div class="code-bar">
@@ -953,12 +953,12 @@
       <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:20px;">
         <article class="card">
           <div class="badges">
-            <span class="badge badge-green">● CI PASSING · v1.0.0</span>
+            <span class="badge badge-green">● CI PASSING · v1.2.0</span>
             <span class="badge">MIT · ZERO DEPS</span>
           </div>
           <h3 class="repo-h" style="font-size:19px;">haiwei971-ui/ai-diff-audit</h3>
           <p style="margin-bottom:16px;">
-            Read-only Git diff auditor for AI coding agents. Scans only changed diff hunks to catch added <code>@pytest.mark.skip</code> / <code>it.skip</code>, net-deleted test assertions, <code>except: pass</code>, <code>|| true</code>, silenced linters, leaked secrets, and out-of-scope edits (<code>--allow-path</code>).
+            Read-only Git diff auditor for AI coding agents. Scans only changed diff hunks to catch added <code>@pytest.mark.skip</code> / <code>it.skip</code>, net-deleted or tautological test assertions, <code>except: pass</code>, <code>|| true</code>, leaked secrets, out-of-scope edits (<code>--allow-path</code>), and emits inline GitHub Actions PR annotations (<code>--format github</code>).
           </p>
           <div class="ctas" style="margin-bottom:0">
             <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">GitHub Repo →</a>
@@ -968,12 +968,12 @@
 
         <article class="card">
           <div class="badges">
-            <span class="badge badge-green">● CI PASSING · v1.0.0</span>
-            <span class="badge badge-blue">WEB UI + MULTI-LLM</span>
+            <span class="badge badge-green">● CI PASSING · v1.2.0</span>
+            <span class="badge badge-blue">WEB UI + RSS + MULTI-LLM</span>
           </div>
           <h3 class="repo-h" style="font-size:19px;">haiwei971-ui/ai-signal-radar</h3>
           <p style="margin-bottom:16px;">
-            Single-file 24/7 AI Opportunity, Bounty, Lead &amp; Deal Radar in pure Python 3 stdlib. Watches GitHub paid bounties, Hacker News leads, remote USD feeds &amp; custom JSON/RSS endpoints with SQLite WAL deduplication, Ollama/OpenAI/Claude/Gemini scoring, dark Web UI, and 5 webhook channels.
+            Single-file 24/7 AI Opportunity, Bounty, Lead &amp; Deal Radar in pure Python 3 stdlib. Watches GitHub paid bounties, Hacker News leads, remote USD feeds &amp; custom JSON/RSS endpoints with SQLite WAL deduplication, per-channel retry queue, Ollama/OpenAI/Claude/Gemini scoring, dark Web UI, live RSS 2.0 (<code>/feed.xml</code>) &amp; CSV export, and 5 webhook channels.
           </p>
           <div class="ctas" style="margin-bottom:0">
             <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">GitHub Repo →</a>
@@ -1020,7 +1020,7 @@
           <p class="sec-p">Every finding below was reproduced locally — no theory, no hype.</p>
         </div>
         <div class="snippet-tabs" id="receiptFilters" role="group" aria-label="Filter receipts">
-          <button type="button" class="pill-btn active" data-filter="all">All (9)</button>
+          <button type="button" class="pill-btn active" data-filter="all">All (10)</button>
           <button type="button" class="pill-btn" data-filter="shell">Shell</button>
           <button type="button" class="pill-btn" data-filter="python">Python</button>
           <button type="button" class="pill-btn" data-filter="agents">AI Agents</button>
@@ -1047,9 +1047,9 @@
       <span style="display:flex;gap:18px;flex-wrap:wrap;">
         <a href="https://x.com/lxy71" target="_blank" rel="noopener noreferrer">X (@lxy71)</a>
         <a href="https://github.com/haiwei971-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">ai-verify-guards (v1.1)</a>
-        <a href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">ai-diff-audit (v1.0)</a>
-        <a href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">ai-signal-radar (v1.0)</a>
+        <a href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">ai-verify-guards (v1.2)</a>
+        <a href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">ai-diff-audit (v1.2)</a>
+        <a href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">ai-signal-radar (v1.2)</a>
         <a href="https://www.agensi.io/creators/harvey-liu" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
       </span>
     </footer>
@@ -1120,6 +1120,16 @@
     };
 
     const RECEIPTS = [
+      {
+        cat: "python",
+        tag: "URLJOIN · v1.2",
+        date: "2026-11-30",
+        title: "urljoin(base, \"/users\") silently wipes out \"/v1\"",
+        desc: "In RFC 3986, a leading slash on the second argument replaces the entire base path, hitting the root host (404). Keep a trailing \"/\" on base and lstrip(\"/\") on path.",
+        cmd: "./bin/verify-ai.sh py-silent src/api_client.py",
+        url: "https://x.com/lxy71/status/2127223580832522332",
+        linkText: "Read X receipt →"
+      },
       {
         cat: "python",
         tag: "PYTHON MOCK · v1.1",
