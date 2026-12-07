@@ -832,7 +832,7 @@
           <span><b>MIT</b> Open Source</span>
           <span><b>CI Passing</b> GitHub Actions</span>
           <span><b>Zero</b> Dependencies</span>
-          <span><b>31</b> CI Test Suites</span>
+          <span><b>39</b> CI Test Suites</span>
         </div>
       </div>
 
@@ -894,13 +894,13 @@
       <div class="bento-2">
         <article class="card card-featured">
           <div class="badges">
-            <span class="badge badge-green">● CI PASSING · v1.2.0</span>
+            <span class="badge badge-green">● CI PASSING · v1.3.0</span>
             <span class="badge">FREE · MIT LICENSE</span>
             <span class="badge badge-blue">ZERO DEPENDENCIES</span>
           </div>
           <h3 class="repo-h">haiwei971-ui/ai-verify-guards</h3>
           <p class="sec-p" style="margin-top:0">
-            My open-source verification CLI and Claude Code <code>PostToolUse</code> hook. Catches syntax breaks, hidden CRLF endings, non-strict JSON, Python test tautologies (<code>py-test</code>), silent runtime traps like <code>urljoin</code> base-path wipes (<code>py-silent</code> in <code>v1.2.0</code>), dropped files, false-green pipes, and leaked API secrets in logs.
+            My open-source verification CLI, 5-task trap benchmark suite, and Claude Code <code>PostToolUse</code> hook. In <code>v1.3.0</code>, failed hook checks return on <code>stderr</code> with exit code <code>2</code> so Claude self-corrects in-turn, and Python checks compile in memory with zero <code>__pycache__</code> residue.
           </p>
           <div class="mod-grid">
             <div class="mod">
@@ -908,16 +908,16 @@
               <span>Script syntax, CRLF, strict JSON, Python AST guards (py-test &amp; py-silent), dir diff, regex &amp; pipefail runner.</span>
             </div>
             <div class="mod">
-              <code>bin/sanitize-log.sh</code>
-              <span>Redacts secrets, collapses repeated error noise &amp; caps tokens before pasting to LLMs.</span>
+              <code>hooks/claude-post-edit-verify.sh</code>
+              <span>Feeds failed checks back to Claude Code via stderr + exit 2; compiles Python in memory without cache files.</span>
             </div>
             <div class="mod">
-              <code>hooks/claude-post-edit-verify.sh</code>
-              <span>Auto-validates edited .sh, .py (syntax + py-silent + py-test), and .json files right after Claude Code writes.</span>
+              <code>benchmarks/</code>
+              <span>5-task silent-failure trap suite &amp; external-baseline grader (0/5 → 5/5 verified on CI).</span>
             </div>
             <div class="mod">
               <code>tests/run_tests.sh</code>
-              <span>10 automated self-test suites verified on every commit via GitHub Actions.</span>
+              <span>11 guard test suites + 4 benchmark self-tests verified on every commit via GitHub Actions.</span>
             </div>
           </div>
           <div class="code-bar">
@@ -953,12 +953,12 @@
       <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:20px;">
         <article class="card">
           <div class="badges">
-            <span class="badge badge-green">● CI PASSING · v1.2.0</span>
-            <span class="badge">MIT · ZERO DEPS</span>
+            <span class="badge badge-green">● CI PASSING · v1.4.0</span>
+            <span class="badge">MIT · GITHUB ACTION</span>
           </div>
           <h3 class="repo-h" style="font-size:19px;">haiwei971-ui/ai-diff-audit</h3>
           <p style="margin-bottom:16px;">
-            Read-only Git diff auditor for AI coding agents. Scans only changed diff hunks to catch added <code>@pytest.mark.skip</code> / <code>it.skip</code>, net-deleted or tautological test assertions, <code>except: pass</code>, <code>|| true</code>, leaked secrets, out-of-scope edits (<code>--allow-path</code>), and emits inline GitHub Actions PR annotations (<code>--format github</code>).
+            Read-only Git diff auditor &amp; reusable GitHub Action (<code>v1.4.0</code>) with report-only rollout and configurable severity. Audits working, staged, branch, or single commits (<code>--commit REF</code>) with file-scoped precision (skipping comments &amp; doc examples) to catch skipped tests, removed exception/mock assertions, <code>except: pass</code>, leaked secrets, and scope drift.
           </p>
           <div class="ctas" style="margin-bottom:0">
             <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">GitHub Repo →</a>
@@ -968,12 +968,12 @@
 
         <article class="card">
           <div class="badges">
-            <span class="badge badge-green">● CI PASSING · v1.2.0</span>
-            <span class="badge badge-blue">WEB UI + RSS + MULTI-LLM</span>
+            <span class="badge badge-green">● CI PASSING · v1.3.0</span>
+            <span class="badge badge-blue">WEB UI + RSS ETAG + MULTI-LLM</span>
           </div>
           <h3 class="repo-h" style="font-size:19px;">haiwei971-ui/ai-signal-radar</h3>
           <p style="margin-bottom:16px;">
-            Single-file 24/7 AI Opportunity, Bounty, Lead &amp; Deal Radar in pure Python 3 stdlib. Watches GitHub paid bounties, Hacker News leads, remote USD feeds &amp; custom JSON/RSS endpoints with SQLite WAL deduplication, per-channel retry queue, Ollama/OpenAI/Claude/Gemini scoring, dark Web UI, live RSS 2.0 (<code>/feed.xml</code>) &amp; CSV export, and 5 webhook channels.
+            Single-file 24/7 AI Opportunity, Bounty, Lead &amp; Deal Radar in pure Python 3 stdlib. Features SQLite WAL deduplication, per-channel retry queue, Ollama/OpenAI/Claude/Gemini scoring, dark Web UI, conditional RSS 2.0 revalidation (<code>ETag</code> / <code>304 Not Modified</code> in <code>v1.3.0</code>) &amp; XML sanitization, CSV export, and 5 webhook channels.
           </p>
           <div class="ctas" style="margin-bottom:0">
             <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">GitHub Repo →</a>
@@ -1020,7 +1020,7 @@
           <p class="sec-p">Every finding below was reproduced locally — no theory, no hype.</p>
         </div>
         <div class="snippet-tabs" id="receiptFilters" role="group" aria-label="Filter receipts">
-          <button type="button" class="pill-btn active" data-filter="all">All (10)</button>
+          <button type="button" class="pill-btn active" data-filter="all">All (12)</button>
           <button type="button" class="pill-btn" data-filter="shell">Shell</button>
           <button type="button" class="pill-btn" data-filter="python">Python</button>
           <button type="button" class="pill-btn" data-filter="agents">AI Agents</button>
@@ -1047,9 +1047,9 @@
       <span style="display:flex;gap:18px;flex-wrap:wrap;">
         <a href="https://x.com/lxy71" target="_blank" rel="noopener noreferrer">X (@lxy71)</a>
         <a href="https://github.com/haiwei971-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">ai-verify-guards (v1.2)</a>
-        <a href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">ai-diff-audit (v1.2)</a>
-        <a href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">ai-signal-radar (v1.2)</a>
+        <a href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">ai-verify-guards (v1.3)</a>
+        <a href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">ai-diff-audit (v1.4)</a>
+        <a href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">ai-signal-radar (v1.3)</a>
         <a href="https://www.agensi.io/creators/harvey-liu" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
       </span>
     </footer>
@@ -1120,6 +1120,26 @@
     };
 
     const RECEIPTS = [
+      {
+        cat: "python",
+        tag: "PYTHON 3.9+",
+        date: "2026-12-07",
+        title: "\"pre_prod\".lstrip(\"pre_\") returns \"od\" while \"pre_order\" passes",
+        desc: "lstrip() strips a character set, not a prefix — so any leading p, r, e, or _ gets removed. Use removeprefix(\"pre_\") and test inputs sharing prefix letters.",
+        cmd: "python3 -c 'print(\"pre_prod\".lstrip(\"pre_\"), \"pre_prod\".removeprefix(\"pre_\"))'",
+        url: "https://x.com/lxy71/status/2129766860183011540",
+        linkText: "Read X receipt →"
+      },
+      {
+        cat: "python",
+        tag: "PYTHON REGEX",
+        date: "2026-12-02",
+        title: "Regex $ still matches a trailing newline in Python",
+        desc: "re.match(r\"^[a-z]+$\", \"admin\\n\") evaluates to True because $ matches before a trailing \\n. Use \\Z when validating exact tokens, env vars, or usernames.",
+        cmd: "python3 -c 'from re import match; print(bool(match(r\"^[a-z]+$\", \"admin\\n\")), bool(match(r\"^[a-z]+\\Z\", \"admin\\n\")))'",
+        url: "https://x.com/lxy71/status/2127949215259373626",
+        linkText: "Read X receipt →"
+      },
       {
         cat: "python",
         tag: "URLJOIN · v1.2",
