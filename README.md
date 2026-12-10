@@ -3,6 +3,8 @@
 > Official personal site &amp; AI verification hub for **Harvey | AI Code Verification** ([@lxy71 on X](https://x.com/lxy71)).  
 > Live at **[https://harveyi.com](https://harveyi.com)** — auto-deployed from `main` via Cloudflare Pages.
 
+**Explore reproducible verification evidence.** Part of Harvey's AI Verification Infrastructure. [Brand & product standard](BRAND.md).
+
 ## Highlights
 
 - **Interactive Live Receipts Terminal**: Clickable 5-tab terminal showcasing real silent AI coding failures (`pipefail`, `unittest.mock` missing parens, Python `json.loads` `NaN`, adversarial date regex `2026-13-45`, `csv.DictReader(strict=True)`) with 1-click copyable checks.
