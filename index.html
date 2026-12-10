@@ -778,6 +778,7 @@
       .mod-grid{ grid-template-columns:1fr; }
       .cta-banner{ padding:26px 22px; }
     }
+    .evidence-code { overflow-x:auto; max-width:100%; padding:12px; border:1px solid rgba(128,128,128,.35); border-radius:8px; white-space:pre; font-size:13px; }
   </style>
 </head>
 <body>
@@ -791,6 +792,8 @@
       </a>
       <div class="nav-links">
         <a href="#methodology">Methodology</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#quickstart">Start here</a>
         <a href="#open-source">Open Source</a>
         <a href="#snippets">Guard Snippets</a>
         <a href="#receipts">Receipts</a>
@@ -811,18 +814,18 @@
           Harvey | AI Code Verification · @lxy71
         </div>
         <h1>
-          Trust the shell,
-          <span class="grad">not the summary.</span>
+          Trust the evidence,
+          <span class="grad">not the AI summary.</span>
         </h1>
         <p class="hero-sub">
           AI coding agents rarely fail loudly. They fail silently and hand you a confident summary saying <strong>"Done — all tests pass."</strong> I verify what <strong>Claude Code, Cursor, and Codex</strong> actually change, then publish the shell guards and receipts.
         </p>
         <div class="ctas">
-          <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">
-            Get ai-verify-guards →
+          <a class="btn btn-primary" href="#quickstart">
+            Start free →
           </a>
-          <a class="btn" href="https://x.com/lxy71" target="_blank" rel="noopener noreferrer">
-            Daily Receipts on X
+          <a class="btn" href="#evidence">
+            Inspect benchmark evidence
           </a>
           <a class="btn" href="#snippets">
             Copy Guard Snippets
@@ -832,7 +835,7 @@
           <span><b>MIT</b> Open Source</span>
           <span><b>CI Passing</b> GitHub Actions</span>
           <span><b>Zero</b> Dependencies</span>
-          <span><b>45</b> CI Test Suites</span>
+          <span><b>30</b> Preview benchmark cases</span>
         </div>
       </div>
 
@@ -854,6 +857,33 @@
     </section>
 
     <!-- 2. METHODOLOGY -->
+    <section id="evidence" class="sec">
+      <div class="sec-head"><div><div class="kicker">Reproducible evidence · Preview</div><h2 class="sec-h">30 labeled cases. Inspect the receipts.</h2><p class="sec-p">Detection benchmark v0.1, measured on December 10, 2026 in open draft PRs. Not released and not a real-world accuracy estimate.</p></div></div>
+      <div class="bento-2">
+        <article class="card"><h3>Guards · 16/16 cases</h3><p>8 defects detected, 8 clean controls accepted; 0 false positives, 0 false negatives, 0 execution errors.</p><div class="ctas"><a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards/actions/runs/48461641398" target="_blank" rel="noopener noreferrer">CI evidence</a><a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards/pull/4" target="_blank" rel="noopener noreferrer">Benchmark source</a></div></article>
+        <article class="card"><h3>Diff Audit · 14/14 cases</h3><p>7 defects detected, 7 clean controls accepted; 0 false positives, 0 false negatives, 0 execution errors.</p><div class="ctas"><a class="btn" href="https://github.com/haiwei971-ui/ai-diff-audit/actions/runs/48461661943" target="_blank" rel="noopener noreferrer">CI evidence</a><a class="btn" href="https://github.com/haiwei971-ui/ai-diff-audit/pull/8" target="_blank" rel="noopener noreferrer">Benchmark source</a></div></article>
+      </div>
+      <p class="sec-p">Curated synthetic regression cases, not independent blind tests. To reproduce, clone the relevant repository, then run:</p>
+      <pre class="evidence-code"><code>git checkout benchmark/detection-v1
+python3 benchmarks/detection_v1.py</code></pre>
+      <p class="sec-p">Shared rule IDs and JSON report conversion are also in draft review: <a href="https://github.com/haiwei971-ui/ai-verify-guards/pull/5">Guards protocol</a> · <a href="https://github.com/haiwei971-ui/ai-diff-audit/pull/9">Diff Audit protocol</a>.</p>
+    </section>
+    <section id="quickstart" class="sec">
+      <div class="sec-head"><div><div class="kicker">Choose your workflow</div><h2 class="sec-h">Verify as you code. Verify before you merge.</h2><p class="sec-p">Start with free open-source tools; use both for complementary checks.</p></div></div>
+      <div class="bento-2">
+        <article class="card"><h3>Guards — local checks</h3><p>Check shell syntax, JSON and Python traps during development. Requires Bash, Git and Python 3.</p><pre class="evidence-code"><code>git clone https://github.com/haiwei971-ui/ai-verify-guards.git
+cd ai-verify-guards
+bash tests/run_tests.sh</code></pre><a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards#readme" target="_blank" rel="noopener noreferrer">Installation and hook guide</a></article>
+        <article class="card"><h3>Diff Audit — review staged changes</h3><p>Inspect Git changes for weakened assertions, skipped tests and masked errors. Requires Python 3 and Git.</p><pre class="evidence-code"><code>git clone https://github.com/haiwei971-ui/ai-diff-audit.git
+cd ai-diff-audit
+bash tests/run-tests.sh</code></pre><p>For your own repository, see the documented staged-diff workflow.</p><a class="btn" href="https://github.com/haiwei971-ui/ai-diff-audit#readme" target="_blank" rel="noopener noreferrer">Installation and CI guide</a></article>
+      </div>
+      <p class="sec-p">AI Signal Radar is a separate opportunity-discovery companion, not a code verification engine.</p>
+    </section>
+    <section id="pro" class="sec">
+      <div class="card"><div class="kicker">Optional paid tools</div><h2 class="sec-h">Need deeper test integrity or safer context?</h2><p>Explore Test Integrity Guard Pro and Safe Context Scrubber Pro on Agensi. Check current pricing, availability and supported agents on the listing before purchase. The core open-source tools remain free.</p><div class="ctas"><a class="btn" href="https://www.agensi.io/creators/harvey-liu" target="_blank" rel="noopener noreferrer">Explore Pro skills on Agensi</a><a class="btn" href="#quickstart">Start free instead</a></div></div>
+    </section>
+
     <section id="methodology" class="sec">
       <div class="sec-head">
         <div>
@@ -934,7 +964,7 @@
         <article class="card">
           <div class="badges">
             <span class="badge badge-blue">AGENSI SKILLS HUB</span>
-            <span class="badge badge-green">2 FREE · PRO $9</span>
+            <span class="badge badge-green">FREE + OPTIONAL PRO</span>
           </div>
           <h3 style="font-size:21px;margin:0 0 8px;">Verified Agent Skills &amp; Pro Guards</h3>
           <p>
@@ -943,8 +973,8 @@
           <ul class="check-list">
             <li><strong>AI Verify Guards (Free)</strong> — Shell, strict JSON, CRLF, <code>pipefail</code> &amp; log sanitizer guards</li>
             <li><strong>AI Diff Audit (Free)</strong> — Read-only <code>git diff</code> auditor catching skipped tests, deleted assertions &amp; <code>except: pass</code></li>
-            <li><strong>Test Integrity Guard Pro ($9)</strong> — AST-level 4-tier assertion strength comparison for pytest/unittest &amp; Jest/Vitest + Claude Code <code>Stop</code> hook</li>
-            <li><strong>Safe Context Scrubber Pro ($9)</strong> — Reversible <code>chmod 600</code> secret vault &amp; chronological stack-trace deduplicator</li>
+            <li><strong>Test Integrity Guard Pro</strong> — AST-level 4-tier assertion strength comparison for pytest/unittest &amp; Jest/Vitest + Claude Code <code>Stop</code> hook</li>
+            <li><strong>Safe Context Scrubber Pro</strong> — Reversible <code>chmod 600</code> secret vault &amp; chronological stack-trace deduplicator</li>
           </ul>
           <a class="btn btn-primary" style="width:100%" href="https://www.agensi.io/creators/harvey-liu" target="_blank" rel="noopener noreferrer">Browse Skills on Agensi →</a>
         </article>
