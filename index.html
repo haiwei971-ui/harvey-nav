@@ -864,13 +864,14 @@
     <section id="evidence" class="sec">
       <div class="sec-head"><div><div class="kicker">Reproducible evidence · Preview</div><h2 class="sec-h">30 labeled cases. Inspect the receipts.</h2><p class="sec-p">Detection benchmark v0.1, measured on December 10, 2026 in open draft PRs. Not released and not a real-world accuracy estimate.</p></div></div>
       <div class="bento-2">
-        <article class="card"><h3>Guards · 16/16 cases</h3><p>8 defects detected, 8 clean controls accepted; 0 false positives, 0 false negatives, 0 execution errors.</p><div class="ctas"><a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards/actions/runs/48461641398" target="_blank" rel="noopener noreferrer">CI evidence</a><a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards/pull/4" target="_blank" rel="noopener noreferrer">Benchmark source</a></div></article>
-        <article class="card"><h3>Diff Audit · 14/14 cases</h3><p>7 defects detected, 7 clean controls accepted; 0 false positives, 0 false negatives, 0 execution errors.</p><div class="ctas"><a class="btn" href="https://github.com/haiwei971-ui/ai-diff-audit/actions/runs/48461661943" target="_blank" rel="noopener noreferrer">CI evidence</a><a class="btn" href="https://github.com/haiwei971-ui/ai-diff-audit/pull/8" target="_blank" rel="noopener noreferrer">Benchmark source</a></div></article>
+        <article class="card"><h3>Guards · 16/16 cases</h3><p>8 defects detected, 8 clean controls accepted; 0 false positives, 0 false negatives, 0 execution errors.</p><div class="ctas"><a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards/actions/runs/48467138502" target="_blank" rel="noopener noreferrer">CI evidence</a><a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards/pull/6" target="_blank" rel="noopener noreferrer">Benchmark source</a></div></article>
+        <article class="card"><h3>Diff Audit · 14/14 cases</h3><p>7 defects detected, 7 clean controls accepted; 0 false positives, 0 false negatives, 0 execution errors.</p><div class="ctas"><a class="btn" href="https://github.com/haiwei971-ui/ai-diff-audit/actions/runs/48467127281" target="_blank" rel="noopener noreferrer">CI evidence</a><a class="btn" href="https://github.com/haiwei971-ui/ai-diff-audit/pull/11" target="_blank" rel="noopener noreferrer">Benchmark source</a></div></article>
       </div>
       <p class="sec-p">Curated synthetic regression cases, not independent blind tests. To reproduce, clone the relevant repository, then run:</p>
-      <pre class="evidence-code"><code>git checkout benchmark/detection-v1
+      <p class="sec-p">Unreleased RC evidence: Guards <a href="https://github.com/haiwei971-ui/ai-verify-guards/commit/99b613d436f81acf2997c0aa114023bc30e89b76">1.4.0-rc.1 (99b613d)</a>; Diff Audit <a href="https://github.com/haiwei971-ui/ai-diff-audit/commit/6464c08340ef5e932f219a4f27eff2dc1a9baf53">1.7.0rc1 (6464c08)</a>. Use the full SHA from the corresponding commit link. Stable releases remain unchanged.</p>
+      <pre class="evidence-code"><code>git checkout --detach &lt;RC commit SHA below&gt;
 python3 benchmarks/detection_v1.py</code></pre>
-      <p class="sec-p">Shared rule IDs and JSON report conversion are also in draft review: <a href="https://github.com/haiwei971-ui/ai-verify-guards/pull/5">Guards protocol</a> · <a href="https://github.com/haiwei971-ui/ai-diff-audit/pull/9">Diff Audit protocol</a>.</p>
+      <p class="sec-p">Shared rule IDs and JSON report conversion are also in draft review: <a href="https://github.com/haiwei971-ui/ai-verify-guards/pull/6">Guards protocol</a> · <a href="https://github.com/haiwei971-ui/ai-diff-audit/pull/11">Diff Audit protocol</a>.</p>
     </section>
     <section id="quickstart" class="sec">
       <div class="sec-head"><div><div class="kicker">Choose your workflow</div><h2 class="sec-h">Verify as you code. Verify before you merge.</h2><p class="sec-p">Start with free open-source tools; use both for complementary checks.</p></div></div>
@@ -992,7 +993,7 @@ python3 scripts/audit-diff.py --help</code></pre><p>For your own repository, see
           </div>
           <h3 class="repo-h" style="font-size:19px;">haiwei971-ui/ai-diff-audit</h3>
           <p style="margin-bottom:16px;">
-            Read-only Git diff auditor, zero-dep Python package (<code>uvx</code>/<code>pipx</code>), <code>pre-commit</code> hook &amp; Marketplace-ready GitHub Action (<code>v1.6.2</code>) with job summary, SARIF 2.1.0, baseline <code>.ai-diff-audit.json</code> policy, and auditable inline waivers. Catches same-count weakened assertions (Python/JS/Go/Rust + compound &amp; shell <code>grep -q</code>/glob/file-test loosening), skipped tests, <code>except: pass</code>, untracked files, lost exec bits, leaked secrets, and scope drift.
+            Read-only Git diff auditor, zero-dep Python package (<code>uvx</code>/<code>pipx</code>), <code>pre-commit</code> hook &amp; GitHub Marketplace Action (<code>v1.6.2</code>) with job summary, SARIF 2.1.0, baseline <code>.ai-diff-audit.json</code> policy, and auditable inline waivers. Catches same-count weakened assertions (Python/JS/Go/Rust + compound &amp; shell <code>grep -q</code>/glob/file-test loosening), skipped tests, <code>except: pass</code>, untracked files, lost exec bits, leaked secrets, and scope drift.
           </p>
           <div class="ctas" style="margin-bottom:0">
             <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">GitHub Repo →</a>
