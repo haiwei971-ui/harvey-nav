@@ -1167,8 +1167,9 @@
         title: "Catch skipped tests, deleted asserts & except: pass in diffs",
         desc: "When a test refuses to turn green, agents sneak in @pytest.mark.skip, delete 1 assert line, or wrap calls in except: pass. Audit only changed diff hunks.",
         cmd: "bash ai-diff-audit/scripts/ai-diff-audit.sh --staged",
-        url: "https://x.com/lxy71/status/2124844582727024965",
-        linkText: "Get ai-diff-audit →"
+        url: "https://github.com/haiwei971-ui/ai-diff-audit#quick-start",
+        linkText: "Get ai-diff-audit →",
+        receiptUrl: "https://x.com/lxy71/status/2124844582727024965"
       },
       {
         cat: "python",
@@ -1309,7 +1310,9 @@
             <code title="${escapeHtml(r.cmd)}">$ ${escapeHtml(r.cmd)}</code>
             <button type="button" class="copy-btn">COPY</button>
           </div>
-          <a class="r-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.linkText)}</a>
+          <a class="r-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.linkText)}</a>${r.receiptUrl ? `
+            <span aria-hidden="true"> · </span>
+            <a class="r-link" href="${escapeHtml(r.receiptUrl)}" target="_blank" rel="noopener noreferrer">Read the X receipt</a>` : ""}
         `;
         el.querySelector(".copy-btn").addEventListener("click", (e) => copyText(r.cmd, e.currentTarget));
         return el;
