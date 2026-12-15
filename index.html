@@ -79,7 +79,7 @@ nav a:hover,nav a[aria-current],footer a:hover,summary:hover,.inline:hover,.copy
 .hero .eyebrow:before{width:7px;height:7px;border-radius:100%;box-shadow:0 0 0 5px color-mix(in srgb,var(--mint) 9%,transparent),0 0 16px var(--mint)}
 .hero .eyebrow{margin-left:5px}
 h1,h2,h3{font-weight:550;line-height:1.08;letter-spacing:-.054em;text-wrap:balance}
-h1{font-size:clamp(56px,5.8vw,87px);line-height:1.045;letter-spacing:-.065em;margin:26px 0 23px}
+h1{font-size:clamp(56px,5.8vw,87px);line-height:1.045;letter-spacing:-.058em;margin:26px 0 23px}
 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.058em;color:var(--mint);font-size:1.1em}
 .hero p{font-size:clamp(17px,1.4vw,20px);letter-spacing:-.34px;line-height:1.6;max-width:27em}
 .hero .actions{margin-top:33px}
@@ -113,7 +113,8 @@ h3{font-size:clamp(23px,2vw,30px);letter-spacing:-.043em}
 .card .btn:hover,.contact .btn:hover{background:var(--line)}
 .card .inline{color:var(--mint)}
 .clone{margin-top:22px;width:100%;display:flex;align-items:center;padding:10px 14px;background:var(--code);border-radius:8px;gap:12px;border:1px solid var(--line)}
-.clone code{font-size:12px;overflow:auto;white-space:nowrap;scrollbar-width:thin;flex:1;min-width:0;color:var(--soft)}
+.clone code{font-size:12px;overflow-wrap:anywhere;line-height:1.72;flex:1;min-width:0;color:var(--soft)}
+.clone code span{display:block}
 .copy{font:12px/1.5 var(--mono);gap:7px;color:var(--soft);min-height:28px;flex:none}
 .copy svg{width:16px}
 .subrow{font-size:14px;padding-top:22px;display:flex;gap:12px 32px;justify-content:space-between;align-items:center;flex-wrap:wrap}
@@ -122,7 +123,7 @@ summary{display:flex;align-items:center;gap:10px;list-style:none;font-weight:500
 summary::-webkit-details-marker{display:none}
 summary svg{width:17px;transition:transform .18s}
 details[open]>summary svg{transform:rotate(45deg)}
-#engineering-updates{margin-top:18px;color:var(--soft);font-size:14px}
+#engineering-updates{margin-left:auto;max-width:100%;color:var(--soft);font-size:14px}
 #engineering-updates p{margin:12px 0}
 #engineering-updates a,.textlink{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
 .two{display:grid;grid-template-columns: .83fr 1.17fr;gap:7%;align-items:center}
@@ -171,10 +172,12 @@ footer .inline{font-size:13px}
 #status{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:9px;z-index:12;font-size:14px;box-shadow:0 5px 24px #0002}
 #status:empty{display:none}
 #hero-example-output{color:var(--muted);font:11px/1.6 var(--mono);margin-top:17px;letter-spacing:-.16px}
-#hero-example-output span{color:var(--soft);margin-right:5px}
-#engineering-updates{margin-top:0;margin-left:auto;max-width:100%}
+#hero-example-output .exit{white-space:nowrap;display:inline-block}
+#hero-example-output .exit:before{content:"· ";}
+@media(max-width:530px){#hero-example-output .exit{display:block}#hero-example-output .exit:before{content:none}}
+#hero-example-output span:first-child{color:var(--soft);margin-right:5px}
 #engineering-updates[open]{flex-basis:100%}
-@media(max-width:740px){#hero-example-output{font-size:10px;max-width:35em}#engineering-updates{margin-left:0}}
+@media(max-width:740px){#hero-example-output{font-size:11px;max-width:100%}#engineering-updates{margin-left:0}}
 @media(min-width:1800px){.art{width:calc(50% + 90px)}}
 @media(max-width:1050px){
   .wrap{width:91%}
@@ -313,7 +316,7 @@ footer .inline{font-size:13px}
         <a class="btn primary" href="https://github.com/haiwei971-ui/ai-diff-audit#quick-start" aria-describedby="hero-example-output" target="_blank" rel="noopener noreferrer">Run a verified example <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         <a class="btn" href="#open-source">Explore tools <svg aria-hidden="true"><use href="#i-down"/></svg></a>
       </div>
-      <div id="hero-example-output"><span>Expected</span> FAIL · 2 critical findings · Exit 0 in report-only mode</div>
+      <div id="hero-example-output"><span>Expected</span> FAIL · 2 critical findings <span class="exit">Exit 0 in report-only mode</span></div>
     </div>
   </section>
   <div class="proof">
@@ -329,13 +332,13 @@ footer .inline{font-size:13px}
         <div class="tool-name"><div class="tool-icon"><svg aria-hidden="true"><use href="#i-diff"/></svg></div><h3>AI Diff Audit</h3><span class="version">v1.6.2</span></div>
         <p>Review a Git diff for skipped tests, weakened assertions, and edits outside the requested scope. Run it locally or on every pull request.</p>
         <div class="actions"><a class="btn small" href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg> GitHub <svg aria-hidden="true"><use href="#i-external"/></svg></a><a class="inline" href="https://github.com/haiwei971-ui/ai-diff-audit#quick-start" target="_blank" rel="noopener noreferrer">Quick start <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-        <div class="clone"><code id="auditCmd">git clone --branch v1.6.2 https://github.com/haiwei971-ui/ai-diff-audit.git</code><button class="copy" data-copy="auditCmd" aria-label="Copy AI Diff Audit clone command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+        <div class="clone"><code id="auditCmd">git clone --branch v1.6.2 <span>https://github.com/haiwei971-ui/ai-diff-audit.git</span></code><button class="copy" data-copy="auditCmd" aria-label="Copy AI Diff Audit clone command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
       </article>
       <article class="card">
         <div class="tool-name"><div class="tool-icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></div><h3>AI Verify Guards</h3><span class="version">v1.3.0</span></div>
         <p>Check shell scripts, Python tests, and JSON files as agents edit them. Run a guard from your terminal or connect it to Claude Code.</p>
         <div class="actions"><a class="btn small" href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg> GitHub <svg aria-hidden="true"><use href="#i-external"/></svg></a><a class="inline" href="https://github.com/haiwei971-ui/ai-verify-guards#quick-start" target="_blank" rel="noopener noreferrer">Quick start <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="inline" href="https://github.com/haiwei971-ui/ai-verify-guards/actions" target="_blank" rel="noopener noreferrer">CI runs <svg aria-hidden="true"><use href="#i-external"/></svg></a></div>
-        <div class="clone"><code id="cloneCmd">git clone https://github.com/haiwei971-ui/ai-verify-guards.git</code><button class="copy" data-copy="cloneCmd" aria-label="Copy AI Verify Guards clone command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+        <div class="clone"><code id="cloneCmd">git clone <span>https://github.com/haiwei971-ui/ai-verify-guards.git</span></code><button class="copy" data-copy="cloneCmd" aria-label="Copy AI Verify Guards clone command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
       </article>
     </div>
     <div class="subrow">
