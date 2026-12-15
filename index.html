@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Harvey | AI Code Verification — Trust the Shell, Not the Summary</title>
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#06090f" />
+  <meta name="theme-color" content="#090c0e" />
 
   <meta name="description" content="Harvey (@lxy71) — AI Code Verification. I verify what Claude Code, Cursor, and Codex claim they did, then post the receipts. Zero-dependency shell guards, hooks, diff auditors, and reproducible checks." />
   <meta property="og:type" content="website" />
@@ -24,1379 +24,691 @@
   <meta name="twitter:title" content="Harvey | AI Code Verification — Trust the Shell, Not the Summary." />
   <meta name="twitter:description" content="I verify what AI coding agents hand me — then post the receipts. Open-source shell guards & field notes." />
 
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306090f'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='%2322c55e' stroke-width='3'/%3E%3Ctext x='32' y='43' font-size='30' font-family='ui-monospace,Menlo,monospace' font-weight='700' text-anchor='middle' fill='%234ade80'%3E%3E_%3C/text%3E%3C/svg%3E" />
-
+  <link rel="canonical" href="https://harveyi.com/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23090c0e' rx='7'/%3E%3Cpath fill='%2377f1c4' d='M4 26l6-20h5l-2.3 8h7L22 6h5l-6 20h-5l2.4-8h-7L9 26z'/%3E%3C/svg%3E">
+  <script>try{if(localStorage.getItem("harvey-theme-override")==="light")document.documentElement.classList.add("light")}catch{}</script>
   <style>
-    :root{
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
-      --mono: ui-monospace, "SF Mono", "JetBrains Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
-
-      --bg: #06090f;
-      --bg-surface: #0b1019;
-      --bg-card: rgba(13, 19, 29, 0.80);
-      --bg-card-hover: rgba(18, 26, 39, 0.94);
-      --bg-code: #080c14;
-      --text: #f1f5f9;
-      --text-2: #9fb0c6;
-      --muted: #64748b;
-      --hair: rgba(148, 163, 184, 0.13);
-      --hair-strong: rgba(148, 163, 184, 0.24);
-      --accent: #4ade80;
-      --accent-solid: #22c55e;
-      --accent-soft: rgba(34, 197, 94, 0.11);
-      --accent-border: rgba(74, 222, 128, 0.34);
-      --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.08);
-      --danger-border: rgba(248, 113, 113, 0.28);
-      --blue: #38bdf8;
-      --blue-soft: rgba(56, 189, 248, 0.11);
-      --blue-border: rgba(56, 189, 248, 0.32);
-      --shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
-      --shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.28);
-      --dot: rgba(148, 163, 184, 0.12);
-    }
-
-    body.theme-light{
-      --bg: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-card: rgba(255, 255, 255, 0.88);
-      --bg-card-hover: #ffffff;
-      --bg-code: #0b1019;
-      --text: #0f172a;
-      --text-2: #475569;
-      --muted: #64748b;
-      --hair: rgba(15, 23, 42, 0.09);
-      --hair-strong: rgba(15, 23, 42, 0.18);
-      --accent: #15803d;
-      --accent-solid: #16a34a;
-      --accent-soft: rgba(22, 163, 74, 0.09);
-      --accent-border: rgba(22, 163, 74, 0.30);
-      --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.07);
-      --danger-border: rgba(220, 38, 38, 0.24);
-      --blue: #0284c7;
-      --blue-soft: rgba(2, 132, 199, 0.09);
-      --blue-border: rgba(2, 132, 199, 0.28);
-      --shadow: 0 24px 56px rgba(15, 23, 42, 0.09);
-      --shadow-sm: 0 8px 22px rgba(15, 23, 42, 0.05);
-      --dot: rgba(15, 23, 42, 0.08);
-    }
-
-    *{ box-sizing:border-box; }
-    html{ scroll-behavior:smooth; background:var(--bg); }
-    body{
-      margin:0;
-      min-height:100vh;
-      font-family:var(--sans);
-      color:var(--text);
-      background:
-        radial-gradient(960px 540px at 12% -8%, rgba(34, 197, 94, 0.12), transparent 62%),
-        radial-gradient(800px 480px at 90% 2%, rgba(56, 189, 248, 0.09), transparent 60%),
-        var(--bg);
-      -webkit-font-smoothing:antialiased;
-      text-rendering:optimizeLegibility;
-      overflow-x:hidden;
-      transition:background .3s var(--ease), color .3s var(--ease);
-    }
-
-    .bg-grid{
-      position:fixed;
-      inset:0;
-      pointer-events:none;
-      z-index:-1;
-      background-image:radial-gradient(var(--dot) 1px, transparent 1px);
-      background-size:26px 26px;
-      mask-image:radial-gradient(ellipse 85% 70% at 50% 10%, #000 30%, transparent 100%);
-      -webkit-mask-image:radial-gradient(ellipse 85% 70% at 50% 10%, #000 30%, transparent 100%);
-    }
-
-    /* Sticky Navbar */
-    .nav{
-      position:sticky;
-      top:0;
-      z-index:50;
-      backdrop-filter:blur(18px);
-      -webkit-backdrop-filter:blur(18px);
-      background:color-mix(in srgb, var(--bg) 80%, transparent);
-      border-bottom:1px solid var(--hair);
-    }
-    .nav-in{
-      width:min(1140px, calc(100% - 40px));
-      margin:0 auto;
-      height:62px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:16px;
-    }
-    .brand{
-      display:inline-flex;
-      align-items:center;
-      gap:10px;
-      text-decoration:none;
-      color:var(--text);
-      font-weight:750;
-      font-size:15px;
-      letter-spacing:-0.02em;
-    }
-    .brand-mark{
-      width:30px;
-      height:30px;
-      border-radius:9px;
-      display:grid;
-      place-items:center;
-      font-family:var(--mono);
-      font-size:12px;
-      font-weight:700;
-      color:#4ade80;
-      background:#080c14;
-      border:1px solid rgba(74, 222, 128, 0.44);
-      box-shadow:0 0 20px rgba(34, 197, 94, 0.16);
-    }
-    .nav-links{
-      display:flex;
-      align-items:center;
-      gap:4px;
-    }
-    .nav-links a{
-      text-decoration:none;
-      color:var(--text-2);
-      font-size:13.5px;
-      font-weight:500;
-      padding:7px 13px;
-      border-radius:999px;
-      transition:color .18s var(--ease), background .18s var(--ease);
-    }
-    .nav-links a:hover{ color:var(--text); background:var(--bg-card); }
-    .nav-right{
-      display:flex;
-      align-items:center;
-      gap:8px;
-    }
-    .icon-btn{
-      width:36px;
-      height:36px;
-      border-radius:999px;
-      border:1px solid var(--hair);
-      background:var(--bg-card);
-      color:var(--text-2);
-      display:grid;
-      place-items:center;
-      cursor:pointer;
-      font-size:14px;
-      transition:border-color .18s var(--ease), color .18s var(--ease);
-    }
-    .icon-btn:hover{ border-color:var(--hair-strong); color:var(--text); }
-    .nav-cta{
-      display:inline-flex;
-      align-items:center;
-      gap:6px;
-      height:36px;
-      padding:0 15px;
-      border-radius:999px;
-      text-decoration:none;
-      font-size:13px;
-      font-weight:700;
-      color:#042411;
-      background:#4ade80;
-      transition:transform .18s var(--ease), filter .18s var(--ease);
-    }
-    .nav-cta:hover{ transform:translateY(-1px); filter:brightness(1.06); }
-
-    /* Container */
-    .wrap{
-      width:min(1140px, calc(100% - 40px));
-      margin:0 auto;
-      padding:56px 0 84px;
-    }
-
-    /* Hero */
-    .hero{
-      display:grid;
-      grid-template-columns:minmax(0, 1.04fr) minmax(0, 0.96fr);
-      gap:42px;
-      align-items:center;
-      margin-bottom:84px;
-    }
-    .eyebrow{
-      display:inline-flex;
-      align-items:center;
-      gap:8px;
-      padding:5px 13px;
-      border-radius:999px;
-      border:1px solid var(--accent-border);
-      background:var(--accent-soft);
-      color:var(--accent);
-      font-family:var(--mono);
-      font-size:11.5px;
-      font-weight:700;
-      letter-spacing:0.06em;
-      text-transform:uppercase;
-      margin-bottom:22px;
-    }
-    .dot-live{
-      width:7px;
-      height:7px;
-      border-radius:999px;
-      background:var(--accent-solid);
-      box-shadow:0 0 0 4px rgba(34, 197, 94, 0.22);
-    }
-    .hero h1{
-      margin:0 0 20px;
-      font-size:clamp(40px, 5.4vw, 62px);
-      line-height:1.03;
-      letter-spacing:-0.045em;
-      font-weight:850;
-    }
-    .hero h1 .grad{
-      display:block;
-      background:linear-gradient(92deg, #4ade80 0%, #38bdf8 100%);
-      -webkit-background-clip:text;
-      background-clip:text;
-      color:transparent;
-    }
-    body.theme-light .hero h1 .grad{
-      background:linear-gradient(92deg, #15803d 0%, #0284c7 100%);
-      -webkit-background-clip:text;
-      background-clip:text;
-    }
-    .hero-sub{
-      margin:0 0 28px;
-      font-size:17px;
-      line-height:1.68;
-      color:var(--text-2);
-      max-width:540px;
-    }
-    .hero-sub strong{ color:var(--text); font-weight:600; }
-    .ctas{
-      display:flex;
-      flex-wrap:wrap;
-      gap:12px;
-      margin-bottom:30px;
-    }
-    .btn{
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      gap:8px;
-      height:46px;
-      padding:0 22px;
-      border-radius:12px;
-      text-decoration:none;
-      font-size:14px;
-      font-weight:650;
-      letter-spacing:-0.01em;
-      cursor:pointer;
-      border:1px solid var(--hair-strong);
-      background:var(--bg-card);
-      color:var(--text);
-      transition:transform .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease), box-shadow .18s var(--ease);
-    }
-    .btn:hover{
-      transform:translateY(-1px);
-      border-color:var(--accent-border);
-      background:var(--bg-card-hover);
-    }
-    .btn-primary{
-      background:linear-gradient(135deg, #22c55e, #16a34a);
-      border-color:transparent;
-      color:#032210;
-      font-weight:750;
-      box-shadow:0 12px 30px rgba(34, 197, 94, 0.25);
-    }
-    .btn-primary:hover{
-      background:linear-gradient(135deg, #4ade80, #22c55e);
-      border-color:transparent;
-      box-shadow:0 16px 36px rgba(34, 197, 94, 0.34);
-    }
-    .hero-example{
-      display:flex;
-      align-items:center;
-      flex-wrap:wrap;
-      gap:8px 12px;
-      max-width:100%;
-    }
-    .hero-example-output{
-      font-size:13px;
-      line-height:1.45;
-      color:var(--text-2);
-    }
-    .metrics{
-      display:flex;
-      flex-wrap:wrap;
-      gap:20px;
-      padding-top:20px;
-      border-top:1px solid var(--hair);
-      font-family:var(--mono);
-      font-size:12px;
-      color:var(--muted);
-    }
-    .metrics b{ color:var(--text-2); font-weight:600; }
-
-    /* Interactive Terminal */
-    .term{
-      border-radius:18px;
-      background:#080c14;
-      border:1px solid rgba(148, 163, 184, 0.22);
-      box-shadow:var(--shadow);
-      overflow:hidden;
-      color:#e2e8f0;
-    }
-    .term-head{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      padding:12px 16px;
-      background:rgba(15, 23, 36, 0.94);
-      border-bottom:1px solid rgba(148, 163, 184, 0.14);
-    }
-    .dots{ display:flex; gap:7px; }
-    .dots i{ width:10px; height:10px; border-radius:999px; display:block; }
-    .dots i:nth-child(1){ background:#f87171; }
-    .dots i:nth-child(2){ background:#fbbf24; }
-    .dots i:nth-child(3){ background:#4ade80; }
-    .term-title{ font-family:var(--mono); font-size:11.5px; color:#94a3b8; }
-    .term-tabs{
-      display:flex;
-      gap:6px;
-      padding:10px 14px;
-      background:rgba(10, 15, 24, 0.96);
-      border-bottom:1px solid rgba(148, 163, 184, 0.12);
-      overflow-x:auto;
-    }
-    .tab{
-      border:1px solid rgba(148, 163, 184, 0.16);
-      background:transparent;
-      color:#94a3b8;
-      font-family:var(--mono);
-      font-size:11.5px;
-      font-weight:600;
-      padding:5px 11px;
-      border-radius:8px;
-      cursor:pointer;
-      white-space:nowrap;
-      transition:all .16s var(--ease);
-    }
-    .tab:hover{ color:#f1f5f9; border-color:rgba(148, 163, 184, 0.34); }
-    .tab.active{
-      color:#4ade80;
-      background:rgba(34, 197, 94, 0.12);
-      border-color:rgba(74, 222, 128, 0.42);
-    }
-    .term-body{
-      padding:18px;
-      font-family:var(--mono);
-      font-size:12.5px;
-      line-height:1.65;
-    }
-    .tbox{
-      border-radius:12px;
-      padding:13px 15px;
-      margin-bottom:12px;
-    }
-    .tbox.claim{
-      background:rgba(248, 113, 113, 0.08);
-      border:1px solid rgba(248, 113, 113, 0.28);
-    }
-    .tbox.receipt{
-      background:rgba(34, 197, 94, 0.08);
-      border:1px solid rgba(74, 222, 128, 0.30);
-      margin-bottom:0;
-    }
-    .tlabel{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      font-size:10.5px;
-      font-weight:700;
-      letter-spacing:0.10em;
-      text-transform:uppercase;
-      margin-bottom:7px;
-    }
-    .claim .tlabel{ color:#f87171; }
-    .receipt .tlabel{ color:#4ade80; }
-    .tcmd{ color:#f8fafc; word-break:break-word; }
-    .tout{ margin-top:7px; font-size:12px; white-space:pre-wrap; }
-    .tout.err{ color:#fca5a5; margin-top:0; }
-    .tout.ok{ color:#86efac; }
-    .copy-btn{
-      border:1px solid rgba(74, 222, 128, 0.36);
-      background:rgba(34, 197, 94, 0.14);
-      color:#4ade80;
-      border-radius:6px;
-      padding:3px 9px;
-      font-family:var(--mono);
-      font-size:10.5px;
-      font-weight:700;
-      cursor:pointer;
-      flex:none;
-    }
-    .copy-btn:hover{ background:rgba(34, 197, 94, 0.26); }
-
-    /* Sections */
-    .sec{
-      margin-top:84px;
-      scroll-margin-top:84px;
-    }
-    .sec-head{
-      display:flex;
-      align-items:flex-end;
-      justify-content:space-between;
-      gap:16px;
-      margin-bottom:26px;
-      flex-wrap:wrap;
-    }
-    .kicker{
-      font-family:var(--mono);
-      font-size:11.5px;
-      font-weight:700;
-      letter-spacing:0.16em;
-      text-transform:uppercase;
-      color:var(--accent);
-      margin-bottom:6px;
-    }
-    .sec-h{
-      margin:0;
-      font-size:clamp(24px, 3vw, 32px);
-      font-weight:800;
-      letter-spacing:-0.035em;
-    }
-    .sec-p{
-      margin:6px 0 0;
-      font-size:15px;
-      color:var(--text-2);
-    }
-
-    /* 3-Column Methodology Strip */
-    .grid-3{
-      display:grid;
-      grid-template-columns:repeat(3, minmax(0, 1fr));
-      gap:18px;
-    }
-    .card{
-      min-width:0;
-      border-radius:20px;
-      border:1px solid var(--hair);
-      background:var(--bg-card);
-      box-shadow:var(--shadow-sm);
-      padding:24px;
-      backdrop-filter:blur(16px);
-      -webkit-backdrop-filter:blur(16px);
-      transition:border-color .2s var(--ease), transform .2s var(--ease), background .2s var(--ease);
-    }
-    .card:hover{
-      border-color:var(--hair-strong);
-      background:var(--bg-card-hover);
-      transform:translateY(-2px);
-    }
-    .num{
-      font-family:var(--mono);
-      font-size:12px;
-      font-weight:700;
-      color:var(--accent);
-      margin-bottom:12px;
-      display:inline-block;
-      padding:3px 9px;
-      border-radius:8px;
-      background:var(--accent-soft);
-      border:1px solid var(--accent-border);
-    }
-    .card h3{
-      margin:0 0 8px;
-      font-size:17px;
-      letter-spacing:-0.02em;
-      line-height:1.3;
-    }
-    .card p{
-      margin:0;
-      font-size:13.8px;
-      line-height:1.62;
-      color:var(--text-2);
-    }
-    .card code{
-      font-family:var(--mono);
-      font-size:12.5px;
-      color:var(--accent);
-    }
-
-    /* Open Source & Tooling */
-    .tools-grid{
-      display:grid;
-      grid-template-columns:repeat(2, minmax(0, 1fr));
-      gap:20px;
-    }
-    .card-featured{
-      grid-column:1 / -1;
-      border-color:var(--accent-border);
-      background:
-        radial-gradient(500px 240px at 100% 0%, rgba(34, 197, 94, 0.11), transparent 65%),
-        var(--bg-card);
-    }
-    .badges{
-      display:flex;
-      flex-wrap:wrap;
-      gap:8px;
-      margin-bottom:14px;
-    }
-    .badge{
-      display:inline-flex;
-      align-items:center;
-      gap:5px;
-      font-family:var(--mono);
-      font-size:11px;
-      font-weight:700;
-      padding:3px 10px;
-      border-radius:999px;
-      border:1px solid var(--hair-strong);
-      color:var(--text-2);
-      background:var(--bg-surface);
-    }
-    .badge-green{ color:var(--accent); border-color:var(--accent-border); background:var(--accent-soft); }
-    .badge-blue{ color:var(--blue); border-color:var(--blue-border); background:var(--blue-soft); }
-    .repo-h{
-      font-family:var(--mono);
-      font-size:22px;
-      font-weight:750;
-      margin:0 0 10px;
-      letter-spacing:-0.02em;
-    }
-    .mod-grid{
-      display:grid;
-      grid-template-columns:repeat(2, minmax(0, 1fr));
-      gap:10px;
-      margin:18px 0;
-    }
-    .mod{
-      padding:11px 13px;
-      border-radius:12px;
-      border:1px solid var(--hair);
-      background:var(--bg-surface);
-    }
-    .mod code{
-      display:block;
-      font-family:var(--mono);
-      font-size:12px;
-      font-weight:700;
-      color:var(--accent);
-      margin-bottom:4px;
-    }
-    .mod span{
-      display:block;
-      font-size:12px;
-      color:var(--text-2);
-      line-height:1.45;
-    }
-    .code-bar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      padding:10px 14px;
-      border-radius:12px;
-      border:1px solid var(--hair-strong);
-      background:#080c14;
-      color:#cbd5e1;
-      font-family:var(--mono);
-      font-size:12px;
-      margin-bottom:18px;
-    }
-    .code-bar code{ min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#e2e8f0; }
-
-    /* Interactive Snippet Builder */
-    .snippet-shell{
-      border-radius:20px;
-      border:1px solid var(--hair);
-      background:var(--bg-card);
-      box-shadow:var(--shadow-sm);
-      overflow:hidden;
-    }
-    .snippet-bar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      padding:14px 18px;
-      border-bottom:1px solid var(--hair);
-      flex-wrap:wrap;
-    }
-    .snippet-tabs{
-      display:flex;
-      flex-wrap:wrap;
-      gap:6px;
-    }
-    .pill-btn{
-      border:1px solid var(--hair);
-      background:var(--bg-surface);
-      color:var(--text-2);
-      border-radius:999px;
-      padding:6px 13px;
-      font-size:12.5px;
-      font-weight:600;
-      font-family:inherit;
-      cursor:pointer;
-      transition:all .16s var(--ease);
-    }
-    .pill-btn:hover{ color:var(--text); border-color:var(--hair-strong); }
-    .pill-btn.active{
-      color:var(--accent);
-      border-color:var(--accent-border);
-      background:var(--accent-soft);
-    }
-    .snippet-code-wrap{
-      padding:20px;
-      background:#080c14;
-      color:#e2e8f0;
-    }
-    .snippet-desc{
-      font-size:13px;
-      color:#94a3b8;
-      margin:0 0 12px;
-    }
-    .snippet-pre{
-      margin:0;
-      font-family:var(--mono);
-      font-size:12.5px;
-      line-height:1.65;
-      color:#86efac;
-      white-space:pre-wrap;
-      word-break:break-word;
-    }
-
-    /* Filterable Verified Receipts */
-    .receipt-card{
-      min-width:0;
-      display:flex;
-      flex-direction:column;
-      padding:22px;
-      border-radius:18px;
-      border:1px solid var(--hair);
-      background:var(--bg-card);
-      transition:transform .2s var(--ease), border-color .2s var(--ease);
-    }
-    .receipt-card:hover{ transform:translateY(-2px); border-color:var(--accent-border); }
-    .r-meta{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:8px;
-      margin-bottom:10px;
-      font-family:var(--mono);
-      font-size:11px;
-      color:var(--muted);
-    }
-    .r-tag{
-      color:var(--accent);
-      background:var(--accent-soft);
-      border:1px solid var(--accent-border);
-      padding:2px 8px;
-      border-radius:999px;
-      font-weight:700;
-    }
-    .receipt-card h3{ margin:0 0 8px; font-size:15.5px; line-height:1.35; }
-    .receipt-card p{ margin:0 0 14px; font-size:13px; line-height:1.58; color:var(--text-2); flex:1; }
-    .r-cmd{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:8px;
-      padding:8px 10px;
-      border-radius:10px;
-      background:#080c14;
-      border:1px solid rgba(148, 163, 184, 0.16);
-      font-family:var(--mono);
-      font-size:11.5px;
-      color:#86efac;
-      margin-bottom:10px;
-    }
-    .r-cmd code{ min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .r-link{
-      font-family:var(--mono);
-      font-size:11.5px;
-      color:var(--text-2);
-      text-decoration:none;
-    }
-    .r-link:hover{ color:var(--accent); }
-
-    /* Bottom CTA Banner */
-    .cta-banner{
-      margin-top:84px;
-      padding:36px 34px;
-      border-radius:24px;
-      border:1px solid var(--accent-border);
-      background:
-        radial-gradient(620px 260px at 88% 0%, rgba(34, 197, 94, 0.16), transparent 65%),
-        radial-gradient(480px 240px at 10% 100%, rgba(56, 189, 248, 0.10), transparent 65%),
-        var(--bg-card);
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:24px;
-      flex-wrap:wrap;
-    }
-    .cta-banner h2{
-      margin:0 0 8px;
-      font-size:clamp(22px, 3vw, 28px);
-      letter-spacing:-0.03em;
-    }
-    .cta-banner p{
-      margin:0;
-      font-size:14.5px;
-      color:var(--text-2);
-      max-width:560px;
-      line-height:1.6;
-    }
-
-    /* Footer */
-    .footer{
-      margin-top:64px;
-      padding-top:24px;
-      border-top:1px solid var(--hair);
-      display:flex;
-      flex-wrap:wrap;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      font-size:13px;
-      color:var(--muted);
-    }
-    .footer a{ color:var(--text-2); text-decoration:none; }
-    .footer a:hover{ color:var(--accent); }
-
-    @media (max-width: 960px){
-      .hero{ grid-template-columns:minmax(0, 1fr); gap:30px; margin-bottom:64px; }
-      .grid-3{ grid-template-columns:minmax(0, 1fr); }
-      .nav-links{ display:none; }
-    }
-    @media (max-width: 720px){
-      .tools-grid{ grid-template-columns:minmax(0, 1fr); }
-    }
-    @media (max-width: 640px){
-      .wrap, .nav-in{ width:calc(100% - 28px); }
-      .wrap{ padding:34px 0 60px; }
-      .mod-grid{ grid-template-columns:1fr; }
-      .cta-banner{ padding:26px 22px; }
-    }
-  </style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;--bg:#090c0e;--panel:#101417;--code:#090d0f;--line:#232a2d;--edge:#343e41;
+  --text:#f4f7f7;--soft:#a9b4ba;--muted:#909ea5;--mint:#77f1c4;--wash:#102920;--rose:#ffa39c;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+:root.light{
+  color-scheme:light;--bg:#f8faf9;--panel:#fff;--code:#eff4f2;--line:#dbe3df;--edge:#c6d2ce;
+  --text:#101c1a;--soft:#455755;--muted:#576967;--mint:#00684c;--wash:#e2f6ef;--rose:#a83635
+}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+body,h1,h2,h3,p,pre{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+::selection{background:#82eac2;color:#071b14}
+a,button,summary{cursor:pointer;color:inherit;text-decoration:none;touch-action:manipulation}
+button{border:0;background:none;padding:0;font:inherit}
+:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;flex:none;vertical-align:middle}
+.symbols{display:none}
+[hidden]{display:none!important}
+a,button{transition:background .18s,color .18s,border-color .18s,transform .18s}
+p{color:var(--soft)}
+code,pre,.mono{font-family:var(--mono)}
+.wrap{width:min(1180px,88%);margin-inline:auto}
+.row,.brand,nav,.btn,.inline,.tag,.actions,.proof span,.tool-name,.copy,footer .wrap{display:flex;align-items:center;gap:10px}
+.row,footer .wrap{justify-content:space-between}
+.actions{flex-wrap:wrap;gap:14px}
+header{position:sticky;top:0;z-index:10;background:var(--bg);background:color-mix(in srgb,var(--bg) 91%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+header .wrap{height:76px}
+.brand{font-size:25px;font-weight:650;letter-spacing:-1.25px;line-height:1}
+.brand svg{width:32px;height:33px;color:var(--mint)}
+nav{gap:clamp(20px,2.8vw,42px);font-size:14px;letter-spacing:-.18px;font-weight:500;color:var(--soft)}
+nav a:hover,nav a[aria-current],footer a:hover,summary:hover,.inline:hover,.copy:hover,.icon:hover{color:var(--mint)}
+.btn{display:inline-flex;justify-content:center;font-size:14px;font-weight:550;letter-spacing:-.17px;line-height:1.2;border:1px solid var(--edge);border-radius:9px;padding:0 21px;height:49px;background:var(--panel)}
+.btn:hover{background:var(--line);border-color:var(--muted);transform:translateY(-1px)}
+.btn.primary{background:#79f1c2;color:#06251c;border-color:transparent;font-weight:650}
+.primary:hover{background:#9bffda}
+.btn.small{height:38px;font-size:13px;padding-inline:14px;gap:8px}
+.btn.small svg:last-child:not(:first-child){width:14px}
+.icon{display:grid;place-items:center;width:38px;height:38px;color:var(--soft);border-radius:8px}
+.icon:hover{background:var(--panel)}
+.icon svg{width:20px;height:20px}
+#menu,.light .sun,html:not(.light) .moon{display:none}
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero .wrap{position:relative;padding-block:clamp(82px,8vw,123px) clamp(76px,7.5vw,116px)}
+.eyebrow,.tag,.meta,.version,.cat{font:500 11px/1.45 var(--mono);letter-spacing:1.6px;color:var(--mint);text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:11px}
+.eyebrow:before{content:"";width:23px;height:1px;background:currentColor}
+.hero .eyebrow:before{width:7px;height:7px;border-radius:100%;box-shadow:0 0 0 5px color-mix(in srgb,var(--mint) 9%,transparent),0 0 16px var(--mint)}
+.hero .eyebrow{margin-left:5px}
+h1,h2,h3{font-weight:550;line-height:1.08;letter-spacing:-.054em;text-wrap:balance}
+h1{font-size:clamp(56px,5.8vw,87px);line-height:1.045;letter-spacing:-.065em;margin:26px 0 23px}
+em{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.058em;color:var(--mint);font-size:1.1em}
+.hero p{font-size:clamp(17px,1.4vw,20px);letter-spacing:-.34px;line-height:1.6;max-width:27em}
+.hero .actions{margin-top:33px}
+.hero .actions svg{width:17px}
+.art{position:absolute;inset:0 0 0 auto;width:57%;z-index:-1;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 35%);background:radial-gradient(ellipse at 69% 51%,#16ae8220,transparent 60%)}
+.art canvas{width:100%;height:100%;display:block}
+.proof{border-block:1px solid var(--line);background:color-mix(in srgb,var(--panel) 48%,transparent)}
+.proof .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:26px 0}
+.proof span{color:var(--soft);justify-content:center;line-height:1.4;font-size:14px;font-weight:500;letter-spacing:-.15px;gap:12px}
+.proof svg{color:var(--mint);width:20px;height:20px}
+.proof span+span{border-left:1px solid var(--line)}
+.section{padding:85px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(34px,3.3vw,49px);margin-top:14px}
+.head{align-items:flex-end;margin-bottom:34px;gap:20px;flex-wrap:wrap}
+.inline{display:inline-flex;font-size:14px;font-weight:500;gap:7px;color:var(--soft)}
+.inline svg{width:16px}
+.head .inline{margin-bottom:3px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.card,.console,.results{border:1px solid var(--line);background:var(--panel);border-radius:17px;min-width:0;overflow:hidden}
+.card{padding:clamp(22px,2.5vw,36px);display:flex;flex-direction:column;align-items:flex-start;transition:border-color .25s}
+.card:hover{border-color:var(--edge)}
+.tool-name{gap:16px;flex-wrap:wrap;width:100%}
+.tool-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:var(--wash);color:var(--mint);border:1px solid color-mix(in srgb,currentColor 15%,transparent)}
+.tool-icon svg{width:25px;height:25px}
+h3{font-size:clamp(23px,2vw,30px);letter-spacing:-.043em}
+.version,.cat{color:var(--muted);letter-spacing:.04em}
+.version{margin-left:auto;text-transform:none;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--code);font-size:12px}
+.card p{font-size:16px;margin:20px 0 24px;max-width:52ch}
+.card .actions{margin-top:auto;gap:22px}
+.card .btn,.contact .btn{background:var(--bg)}
+.card .btn:hover,.contact .btn:hover{background:var(--line)}
+.card .inline{color:var(--mint)}
+.clone{margin-top:22px;width:100%;display:flex;align-items:center;padding:10px 14px;background:var(--code);border-radius:8px;gap:12px;border:1px solid var(--line)}
+.clone code{font-size:12px;overflow:auto;white-space:nowrap;scrollbar-width:thin;flex:1;min-width:0;color:var(--soft)}
+.copy{font:12px/1.5 var(--mono);gap:7px;color:var(--soft);min-height:28px;flex:none}
+.copy svg{width:16px}
+.subrow{font-size:14px;padding-top:22px;display:flex;gap:12px 32px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.subrow .inline{margin-left:12px}
+summary{display:flex;align-items:center;gap:10px;list-style:none;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary svg{width:17px;transition:transform .18s}
+details[open]>summary svg{transform:rotate(45deg)}
+#engineering-updates{margin-top:18px;color:var(--soft);font-size:14px}
+#engineering-updates p{margin:12px 0}
+#engineering-updates a,.textlink{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.two{display:grid;grid-template-columns: .83fr 1.17fr;gap:7%;align-items:center}
+.two p{margin:20px 0 25px;max-width:43ch}
+.results{padding:6px 24px 20px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:15px 4px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--soft);font-size:13px}
+th:first-child,td:first-child{text-align:left}
+td:not(:first-child){font:16px var(--mono)}
+td a{color:var(--mint)}
+.results p{font-size:13px;margin:16px 4px 0;max-width:none}
+.console{border-radius:14px}
+.switch,.filters{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.switch{padding:14px 18px;border-bottom:1px solid var(--line)}
+.switch button,.filters button{font-size:14px;border-radius:7px;font-weight:500;color:var(--soft);padding:7px 13px}
+.switch button:hover,.filters button:hover{color:var(--text)}
+button[aria-pressed=true]{background:var(--wash);color:var(--mint)}
+.terminal{background:var(--code);padding:26px;min-width:0;overflow-wrap:anywhere}
+.terminal p{font-size:15px;margin-bottom:18px}
+pre{font:14px/1.72 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{color:var(--muted);letter-spacing:1px}
+.terminal .row{margin-bottom:12px}
+.terminal pre{color:var(--mint)}
+.terminal .output{color:var(--text);border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+.terminal .claim{color:var(--rose);margin-bottom:12px}
+.console+.more{margin-top:20px}
+.more summary{font-size:15px;color:var(--soft);padding:6px 0}
+.more .console{margin-top:15px}
+.note{border-top:1px solid var(--line)}
+.note summary{display:grid;grid-template-columns:175px 1fr 105px 20px;gap:16px;padding:23px 0;font-size:17px;letter-spacing:-.3px;line-height:1.45;overflow-wrap:anywhere}
+.note summary time,.note summary small{color:var(--muted);font:12px var(--mono)}
+.note summary svg{color:var(--soft)}
+.note .body{margin:0 0 24px 191px;max-width:78ch;font-size:15px}
+.note .terminal{margin:16px 0;border:1px solid var(--line);border-radius:10px;padding:14px 20px}
+.note .inline{color:var(--mint);margin-right:24px}
+#moreNotes{margin:18px auto 0;display:flex}
+.contact{padding:75px 0;background:radial-gradient(ellipse at 90% 140%,#25e29913,transparent 60%)}
+.contact h2{font-size:clamp(32px,3vw,44px);margin:0 0 14px}
+.contact .row,footer .wrap{gap:26px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding:30px 0 38px;font-size:13px;color:var(--muted)}
+footer .brand{font-size:20px;color:var(--text)}
+footer .brand svg{width:25px;height:25px}
+footer .actions{gap:22px}
+footer .inline{font-size:13px}
+#status{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:9px;z-index:12;font-size:14px;box-shadow:0 5px 24px #0002}
+#status:empty{display:none}
+#hero-example-output{color:var(--muted);font:11px/1.6 var(--mono);margin-top:17px;letter-spacing:-.16px}
+#hero-example-output span{color:var(--soft);margin-right:5px}
+#engineering-updates{margin-top:0;margin-left:auto;max-width:100%}
+#engineering-updates[open]{flex-basis:100%}
+@media(max-width:740px){#hero-example-output{font-size:10px;max-width:35em}#engineering-updates{margin-left:0}}
+@media(min-width:1800px){.art{width:calc(50% + 90px)}}
+@media(max-width:1050px){
+  .wrap{width:91%}
+  .hero p{max-width:25em}
+  .card .tool-name{gap:11px}
+  .proof span{font-size:13px}
+  .two{gap:5%;grid-template-columns:.8fr 1.2fr}
+  .note summary{grid-template-columns:136px 1fr 90px 20px}
+  .note .body{margin-left:152px}
+}
+@media(max-width:880px){
+  nav{display:none;position:absolute;inset:100% 0 auto;background:var(--bg);border-block:1px solid var(--line);padding:10px 4.5% 18px}
+  nav.open{display:grid;gap:0}
+  nav a{padding:12px 0;font-size:16px}
+  #menu{display:grid}
+  header .actions{gap:6px}
+  header .wrap{height:66px}
+  .hero .wrap{padding-block:75px}
+  .hero p{max-width:22em}
+  .art{width:54%;mask-image:linear-gradient(90deg,transparent,#000 53%)}
+  .section{padding:62px 0}
+  .two{grid-template-columns:1fr;gap:28px}
+  .two p{max-width:64ch}
+  .two .results p{max-width:none}
+  .proof span{font-size:12px;gap:8px}
+  .grid{gap:14px}
+  .card .tool-icon{width:36px;height:36px;border-radius:9px}
+  .card .tool-icon svg{width:21px;height:21px}
+  .card .actions{gap:14px}
+  .card p{font-size:15px}
+  .card h3{font-size:21px}
+  .version{font-size:11px;padding:3px 5px}
+}
+@media(max-width:740px){
+  .wrap{width:calc(100% - 40px)}
+  .brand{font-size:22px;gap:7px}
+  .brand svg{width:28px;height:28px}
+  .hero .wrap{padding:58px 0 clamp(202px,53vw,288px)}
+  .hero .eyebrow{font-size:10px}
+  h1{font-size:clamp(37px,10.8vw,66px);letter-spacing:-.062em;margin:21px 0 17px;line-height:1.07}
+  .hero p{font-size:16px;max-width:28em}
+  .hero .actions{gap:10px;margin-top:25px}
+  .hero .btn{font-size:13px;padding:0 15px;gap:7px;height:46px}
+  .art{inset:auto 0 -4% auto;width:118%;height:clamp(255px,66vw,355px);mask-image:linear-gradient(transparent,#000 26%,#000 88%,transparent)}
+  .proof .wrap{grid-template-columns:1fr 1fr;padding:22px 0;gap:22px 0}
+  .proof span{justify-content:flex-start;font-size:13px;gap:10px}
+  .proof svg{width:17px;height:17px}
+  .proof span+span{border:0}
+  .proof span:nth-child(even){padding-left:12px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .section{padding:52px 0}
+  .head{margin-bottom:24px;gap:14px}
+  .head .inline{margin-bottom:0}
+  .card h3{font-size:23px}
+  .card .tool-icon{width:40px;height:40px}
+  .card .actions{gap:18px}
+  .card p{margin-block:16px 20px}
+  .subrow{gap:10px}
+  .subrow .inline{margin:5px 10px 0 0}
+  .results{padding:4px 13px 16px}
+  td,th{padding:13px 3px;font-size:12px}
+  td:not(:first-child){font-size:14px}
+  .switch{padding:10px}
+  .switch button,.filters button{padding:8px 10px;font-size:13px}
+  .terminal,.note .terminal{padding:17px}
+  pre{font-size:12px}
+  .note summary{grid-template-columns:1fr auto 21px;gap:8px 12px;font-size:16px;padding:18px 0}
+  .note summary .title{grid-row:2;grid-column:1/3}
+  .note summary svg{grid-column:3;grid-row:1/3}
+  .note .body{margin-left:0}
+  .contact{padding:54px 0}
+  footer .actions{gap:14px}
+  footer .wrap{gap:18px}
+}
+@media(max-width:394px){
+  .hero .btn{padding-inline:11px;font-size:12px;gap:5px}
+  .hero .actions{gap:7px}
+  .card{padding:18px}
+  .card .tool-name{gap:8px}
+  .card h3{font-size:20px}
+  .btn.small{padding-inline:10px}
+  .proof span{font-size:12px;gap:6px}
+  header .actions{gap:2px}
+}
+@media(max-width:354px){
+  header .btn.small svg:last-child{display:none}
+  .hero .btn{width:100%}
+  .proof .wrap{width:94%}
+  .proof span{font-size:11px}
+  .version{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
 </head>
-<body>
-  <div class="bg-grid" aria-hidden="true"></div>
-
-  <nav class="nav" aria-label="Primary">
-    <div class="nav-in">
-      <a class="brand" href="#top">
-        <span class="brand-mark">&gt;_</span>
-        <span>harveyi.com</span>
-      </a>
-      <div class="nav-links">
-        <a href="#methodology">Methodology</a>
-        <a href="#open-source">Open Source</a>
-        <a href="#snippets">Guard Snippets</a>
-        <a href="#receipts">Receipts</a>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols"><symbol viewBox="0 0 24 24" id="i-mark"><path fill='currentColor' stroke='none' d='M0 21 5 3h5.2l-2 7.1h3.9l-1.1 3.8H7L5.1 21zm12.4 0 5.1-18h5.2l-5 18z'/><path fill='currentColor' stroke='none' d='M11 10.1h7.4l-1 3.8h-7.5z'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-sun"><circle cx='12' cy='12' r='4'/><path d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-moon"><path d='M20.8 14A9 9 0 1 1 10 3.2 8 8 0 0 0 20.8 14Z'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-github"><path fill='currentColor' stroke='none' d='M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.11.8-.25.8-.56l-.02-2.15c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.39.96.11-.75.41-1.26.74-1.55-2.58-.3-5.3-1.29-5.3-5.74 0-1.27.46-2.3 1.2-3.12-.12-.3-.51-1.48.12-3.08 0 0 .98-.31 3.2 1.19 1.86-.52 3.88-.52 5.82 0 2.21-1.5 3.19-1.19 3.19-1.19.63 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.19 3.12c0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16l-.01 3.16c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-external"><path d='M5 19 19 5M6 5h13v13'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-menu"><path d='M3 8h18M3 16h18'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-down"><path d='M12 3v17m-7-7 7 7 7-7'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-up"><path d='M12 21V4m-7 7 7-7 7 7'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-arrow"><path d='M3 12h17m-7-7 7 7-7 7'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-open"><path d='M8.2 21.2a10 10 0 1 1 7.6 0l-2.6-6.4a3.1 3.1 0 1 0-2.4 0z'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-cube"><path d='m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-terminal"><rect x='2' y='4' width='20' height='16' rx='3'/><path d='m6 9 3 3-3 3m6 0h5'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-workflow"><circle cx='6' cy='6' r='4'/><rect x='14' y='14' width='8' height='8' rx='2'/><path d='M6 10v4q0 4 4 4h4'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-diff"><circle cx='6' cy='5' r='2.5'/><circle cx='18' cy='19' r='2.5'/><path d='M6 8v9a2 2 0 1 0 .01 0M18 16V8q0-3-3-3h-3m2.5-2.5L12 5l2.5 2.5'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-copy"><rect x='8' y='8' width='13' height='13' rx='2'/><path d='M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-shield"><path d='m12 2 8 3v7q0 6-8 10-8-4-8-10V5zM8.5 12l2.5 2.5 5-5'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-plus"><path d='M3.5 12h17M12 3.5v17'/></symbol>
+<symbol viewBox="0 0 24 24" id="i-x"><path d='M3 3h5l13 18h-5zM3 21l7.3-8.3M21 3l-7.3 8.3'/></symbol>
+</svg>
+<header>
+  <div class="wrap row">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-mark"/></svg> Harvey</a>
+    <nav id="navigation" aria-label="Primary">
+      <a href="#open-source">Tools</a><a href="#benchmark">Benchmark</a><a href="#snippets">Snippets</a><a href="#receipts">Field notes</a>
+    </nav>
+    <div class="actions">
+      <button class="icon" id="themeToggle" aria-label="Switch to light theme" title="Toggle theme"><span class="sun"><svg aria-hidden="true"><use href="#i-sun"/></svg></span><span class="moon"><svg aria-hidden="true"><use href="#i-moon"/></svg></span></button>
+      <a class="btn small" href="https://github.com/haiwei971-ui" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg> GitHub <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+      <button class="icon" id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div class="art" aria-hidden="true"><canvas id="surface"></canvas></div>
+    <div class="wrap">
+      <div class="eyebrow">AI code verification</div>
+      <h1 id="title">Verify AI code<br>before you <em>merge.</em></h1>
+      <p>Catch weakened tests, hidden failures, and unexpected changes in AI-generated code.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/haiwei971-ui/ai-diff-audit#quick-start" aria-describedby="hero-example-output" target="_blank" rel="noopener noreferrer">Run a verified example <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+        <a class="btn" href="#open-source">Explore tools <svg aria-hidden="true"><use href="#i-down"/></svg></a>
       </div>
-      <div class="nav-right">
-        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle light/dark theme">☀</button>
-        <a class="nav-cta" href="https://x.com/lxy71" target="_blank" rel="noopener noreferrer">Follow @lxy71</a>
+      <div id="hero-example-output"><span>Expected</span> FAIL · 2 critical findings · Exit 0 in report-only mode</div>
+    </div>
+  </section>
+  <div class="proof">
+    <div class="wrap"><span><svg aria-hidden="true"><use href="#i-open"/></svg> MIT licensed</span><span><svg aria-hidden="true"><use href="#i-cube"/></svg> Zero dependencies</span><span><svg aria-hidden="true"><use href="#i-terminal"/></svg> Runs locally</span><span><svg aria-hidden="true"><use href="#i-workflow"/></svg> GitHub Actions</span></div>
+  </div>
+  <section class="wrap section" id="open-source">
+    <div class="row head">
+      <div><div class="eyebrow">Open source</div><h2>Verification tools</h2></div>
+      <a class="inline" href="https://github.com/haiwei971-ui?tab=repositories" target="_blank" rel="noopener noreferrer">All repositories <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="tool-name"><div class="tool-icon"><svg aria-hidden="true"><use href="#i-diff"/></svg></div><h3>AI Diff Audit</h3><span class="version">v1.6.2</span></div>
+        <p>Review a Git diff for skipped tests, weakened assertions, and edits outside the requested scope. Run it locally or on every pull request.</p>
+        <div class="actions"><a class="btn small" href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg> GitHub <svg aria-hidden="true"><use href="#i-external"/></svg></a><a class="inline" href="https://github.com/haiwei971-ui/ai-diff-audit#quick-start" target="_blank" rel="noopener noreferrer">Quick start <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        <div class="clone"><code id="auditCmd">git clone --branch v1.6.2 https://github.com/haiwei971-ui/ai-diff-audit.git</code><button class="copy" data-copy="auditCmd" aria-label="Copy AI Diff Audit clone command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+      </article>
+      <article class="card">
+        <div class="tool-name"><div class="tool-icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></div><h3>AI Verify Guards</h3><span class="version">v1.3.0</span></div>
+        <p>Check shell scripts, Python tests, and JSON files as agents edit them. Run a guard from your terminal or connect it to Claude Code.</p>
+        <div class="actions"><a class="btn small" href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg> GitHub <svg aria-hidden="true"><use href="#i-external"/></svg></a><a class="inline" href="https://github.com/haiwei971-ui/ai-verify-guards#quick-start" target="_blank" rel="noopener noreferrer">Quick start <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="inline" href="https://github.com/haiwei971-ui/ai-verify-guards/actions" target="_blank" rel="noopener noreferrer">CI runs <svg aria-hidden="true"><use href="#i-external"/></svg></a></div>
+        <div class="clone"><code id="cloneCmd">git clone https://github.com/haiwei971-ui/ai-verify-guards.git</code><button class="copy" data-copy="cloneCmd" aria-label="Copy AI Verify Guards clone command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+      </article>
+    </div>
+    <div class="subrow">
+      <p>Also from Harvey <a href="https://github.com/haiwei971-ui/ai-signal-radar" class="inline" target="_blank" rel="noopener noreferrer">AI Signal Radar v1.3.0 <svg aria-hidden="true"><use href="#i-external"/></svg></a><a class="inline" lang="zh-CN" href="https://github.com/haiwei971-ui/ai-signal-radar/blob/main/README.zh-CN.md" target="_blank" rel="noopener noreferrer">中文文档 <svg aria-hidden="true"><use href="#i-external"/></svg></a></p>
+      <details id="engineering-updates"><summary>Release notes <svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <p><strong>AI Diff Audit v1.7.0</strong> · Unreleased candidate. Work includes a shared verification protocol, labeled benchmarks, and distribution checks for Python 3.9 and 3.13. <a href="https://github.com/haiwei971-ui/ai-diff-audit/commit/ff78660a1a12a25b718b601658b084ee09aac3bc" target="_blank" rel="noopener noreferrer">Engineering commit</a></p>
+        <p><strong>AI Verify Guards v1.4.0</strong> · Unreleased candidate. Adds protocol compatibility checks and more detection benchmarks. <a href="https://github.com/haiwei971-ui/ai-verify-guards/pull/6" target="_blank" rel="noopener noreferrer">Candidate PR</a></p>
+        <p><strong>AI Signal Radar v1.3.0</strong> · Stable. Tracks AI opportunities via RSS and webhooks. This release adds conditional RSS requests and XML cleanup. <a href="https://github.com/haiwei971-ui/ai-signal-radar/commit/19169885afc63c380efd392d3e547cc0c519f14f" target="_blank" rel="noopener noreferrer">Release details</a></p>
+      </details>
+    </div>
+  </section>
+  <section class="wrap section two" id="benchmark">
+    <div>
+      <div class="eyebrow">Benchmark</div>
+      <h2>What did the audit catch?</h2>
+      <p>We ran AI Diff Audit on 15 labeled patches. Five came from public pull requests and ten were controlled examples. Only one public patch had a labeled finding.</p>
+      <div class="actions"><a class="inline textlink" href="https://github.com/haiwei971-ui/ai-diff-audit/blob/main/benchmarks/REVIEW_BENCHMARK.md" target="_blank" rel="noopener noreferrer">Review the benchmark <svg aria-hidden="true"><use href="#i-external"/></svg></a></div>
+    </div>
+    <div class="results">
+      <table aria-label="Recorded findings on 15 labeled patches">
+        <thead><tr><th scope="col">AI Diff Audit</th><th scope="col">Correct flags</th><th scope="col">False alarms</th><th scope="col">Missed</th></tr></thead>
+        <tbody><tr><td>v1.6.2</td><td>5</td><td>1</td><td>2</td></tr>
+        <tr><td><a href="https://github.com/haiwei971-ui/ai-diff-audit/pull/12" class="textlink" target="_blank" rel="noopener noreferrer">PR #12 candidate</a></td><td>7</td><td>0</td><td>0</td></tr></tbody>
+      </table>
+      <p>The candidate’s gains came from controlled examples. These counts describe this sample only.</p>
+    </div>
+  </section>
+  <section class="wrap section" id="snippets">
+    <div class="row head"><div><div class="eyebrow">Snippets</div><h2>Checks you can run</h2></div><a href="https://github.com/haiwei971-ui/ai-verify-guards#quick-start" class="inline" target="_blank" rel="noopener noreferrer">Guard documentation <svg aria-hidden="true"><use href="#i-external"/></svg></a></div>
+    <div class="console">
+      <div class="switch" id="snippetTabs" role="group" aria-label="Choose a snippet">
+        <button data-key="pipefail" aria-pressed="true">Pipeline failures</button><button data-key="json">Strict JSON</button><button data-key="tests">Test edits</button><button data-key="log">Log cleanup</button><button data-key="claude">Claude Code hook</button>
+      </div>
+      <div class="terminal">
+        <div class="row"><span class="meta" id="language">Bash</span><button class="copy" data-copy="snipCode"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div>
+        <p id="snipDesc">Keep a failing pytest exit code visible when you pipe its output through tail.</p>
+        <pre id="snipCode">bash -o pipefail -c 'pytest -q | tail -n 25'</pre>
       </div>
     </div>
-  </nav>
-
-  <main id="top" class="wrap">
-    <!-- 1. HERO + INTERACTIVE RECEIPT TERMINAL -->
-    <section class="hero">
-      <div>
-        <div class="eyebrow">
-          <span class="dot-live" aria-hidden="true"></span>
-          Harvey | AI Code Verification · @lxy71
+    <details class="more" id="methodology">
+      <summary><svg aria-hidden="true"><use href="#i-plus"/></svg> Examine five failure examples</summary>
+      <div class="console">
+        <div class="switch" id="termTabs" role="group" aria-label="Choose a failure example">
+          <button data-key="mock" aria-pressed="true">Missing parentheses</button><button data-key="pipefail">Pipeline</button><button data-key="json">JSON</button><button data-key="regex">Date regex</button><button data-key="csv">CSV</button>
         </div>
-        <h1>
-          Trust the shell,
-          <span class="grad">not the summary.</span>
-        </h1>
-        <p class="hero-sub">
-          AI coding agents rarely fail loudly. They fail silently and hand you a confident summary saying <strong>"Done — all tests pass."</strong> I verify what <strong>Claude Code, Cursor, and Codex</strong> actually change, then publish the shell guards and receipts.
-        </p>
-        <div class="ctas">
-          <div class="hero-example">
-            <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-diff-audit#quick-start" target="_blank" rel="noopener noreferrer" aria-describedby="hero-example-output">
-              Run a verified example
-            </a>
-            <span id="hero-example-output" class="hero-example-output">
-              Expected: <code>FAIL</code> · 2 critical findings<br>
-              Exit <code>0</code> in report-only mode
-            </span>
-          </div>
-          <a class="btn" href="https://x.com/lxy71" target="_blank" rel="noopener noreferrer">
-            Daily Receipts on X
-          </a>
-          <a class="btn" href="#snippets">
-            Copy Guard Snippets
-          </a>
-        </div>
-        <div class="metrics">
-          <span><b>MIT</b> Open Source</span>
-          <span><b>CI Passing</b> GitHub Actions</span>
-          <span><b>Zero</b> Dependencies</span>
-          <span><b>45</b> CI Test Suites</span>
+        <div class="terminal">
+          <div class="row"><span class="meta">Original code or claim</span></div><pre class="claim" id="claim"></pre>
+          <div class="row"><span class="meta">Verification command</span><button class="copy" data-copy="demoCode"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div>
+          <pre id="demoCode"></pre><pre class="output" id="demoResult"></pre>
         </div>
       </div>
-
-      <div class="term" aria-label="Interactive verified failure examples">
-        <div class="term-head">
-          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="term-title">harvey@shell — live-receipts</div>
-          <div style="width:42px"></div>
+    </details>
+  </section>
+  <section class="wrap section" id="receipts">
+    <div class="row head">
+      <div><div class="eyebrow">Field notes</div><h2>Failures in the wild</h2></div>
+      <div class="filters" id="receiptFilters" role="group" aria-label="Filter field notes">
+        <button data-key="all" aria-pressed="true">All (12)</button><button data-key="python">Python</button><button data-key="shell">Shell</button><button data-key="agents">AI agents</button>
+      </div>
+    </div>
+    <div id="receiptsGrid"><details class="note" data-cat="python">
+        <summary><span class="cat">PYTHON 3.9+</span><span class="title">Why lstrip(&quot;pre_&quot;) turns &quot;pre_prod&quot; into &quot;od&quot;</span><time>2026-12-07</time><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>Python removes any leading combination of the characters p, r, e, and _. Use removeprefix() to remove one exact prefix.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-0"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-0">python3 -c &#x27;print(&quot;pre_prod&quot;.lstrip(&quot;pre_&quot;), &quot;pre_prod&quot;.removeprefix(&quot;pre_&quot;))&#x27;</pre></div>
+          <a class="inline" href="https://x.com/lxy71/status/2129766860183011540" target="_blank" rel="noopener noreferrer">Read X receipt <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
-        <div class="term-tabs" id="termTabs" role="tablist">
-          <button type="button" class="tab active" data-demo="pipefail" role="tab" aria-selected="true">01 · pipefail</button>
-          <button type="button" class="tab" data-demo="mock" role="tab" aria-selected="false">02 · mock parens</button>
-          <button type="button" class="tab" data-demo="json" role="tab" aria-selected="false">03 · json NaN</button>
-          <button type="button" class="tab" data-demo="regex" role="tab" aria-selected="false">04 · date regex</button>
-          <button type="button" class="tab" data-demo="csv" role="tab" aria-selected="false">05 · csv strict</button>
+      </details>
+      <details class="note" data-cat="python">
+        <summary><span class="cat">PYTHON REGEX</span><span class="title">Regex $ still matches a trailing newline in Python</span><time>2026-12-02</time><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>re.match(r&quot;^[a-z]+$&quot;, &quot;admin\n&quot;) evaluates to True because $ matches before a trailing \n. Use \Z when validating exact tokens, env vars, or usernames.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-1"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-1">python3 -c &#x27;from re import match; print(bool(match(r&quot;^[a-z]+$&quot;, &quot;admin\n&quot;)), bool(match(r&quot;^[a-z]+\Z&quot;, &quot;admin\n&quot;)))&#x27;</pre></div>
+          <a class="inline" href="https://x.com/lxy71/status/2127949215259373626" target="_blank" rel="noopener noreferrer">Read X receipt <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
-        <div class="term-body" id="termBody"></div>
-      </div>
-    </section>
-
-    <!-- 2. METHODOLOGY -->
-    <section id="methodology" class="sec">
-      <div class="sec-head">
-        <div>
-          <div class="kicker">Verification Coverage</div>
-          <h2 class="sec-h">Three failure classes covered before you read the summary</h2>
-          <p class="sec-p">Deterministic checks for masked exit codes, malformed edge inputs, and unreviewed git diff / disk drift — backed by <a href="https://github.com/haiwei971-ui/ai-verify-guards/actions" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;">live GitHub Actions CI</a>.</p>
+      </details>
+      <details class="note" data-cat="python">
+        <summary><span class="cat">URLJOIN · v1.2</span><span class="title">A leading slash makes urljoin drop the base path</span><time>2026-11-30</time><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>A leading slash replaces the path component. To append users to /v1/, keep the trailing slash on the base and use a relative path.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-2"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-2">./bin/verify-ai.sh py-silent src/api_client.py</pre></div>
+          <a class="inline" href="https://x.com/lxy71/status/2127223580832522332" target="_blank" rel="noopener noreferrer">Read X receipt <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
-      </div>
-      <div class="grid-3">
-        <article class="card">
-          <span class="num">01 / EXIT CODES</span>
-          <h3>Raw exit codes beat prose summaries</h3>
-          <p>Piping test runners into <code>tail</code> or formatters masks exit code <code>1</code> behind exit <code>0</code>. Enforce <code>set -o pipefail</code> on every agent command so failures stay loud.</p>
-        </article>
-        <article class="card">
-          <span class="num">02 / ADVERSARIAL INPUTS</span>
-          <h3>Shape matching isn't data validity</h3>
-          <p>A date regex matching <code>2026-11-22</code> can still accept <code>2026-13-45</code>, and Python's <code>json.loads()</code> silently parses <code>NaN</code>. Always test impossible inputs locally.</p>
-        </article>
-        <article class="card">
-          <span class="num">03 / BLAST RADIUS</span>
-          <h3>Inspect disk state and git diffs</h3>
-          <p>Agents love "fixing" a test by editing assertions under <code>tests/</code> or skipping files in batch moves. Check <code>git diff --name-only</code> and <code>comm -23</code> before accepting.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- 3. OPEN SOURCE & TOOLING -->
-    <section id="open-source" class="sec">
-      <div class="sec-head">
-        <div>
-          <div class="kicker">Open Source &amp; Tooling</div>
-          <h2 class="sec-h">Shipped tools you can drop into your repo today</h2>
-          <p class="sec-p">Built in pure Bash and Python 3 stdlib — runs identically on macOS and Linux CI.</p>
+      </details>
+      <details class="note" data-cat="python">
+        <summary><span class="cat">PYTHON MOCK · v1.1</span><span class="title">A mock assertion without parentheses can pass without a call</span><time>2026-11-24</time><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>Agents mix up mock_send.called (a bool) with mock_send.assert_called_once() (a method). Without (), the bound method is always truthy.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-3"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-3">./bin/verify-ai.sh py-test tests/test_notify.py</pre></div>
+          <a class="inline" href="https://x.com/lxy71/status/2125035282613641270" target="_blank" rel="noopener noreferrer">Read X receipt <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
-      </div>
-
-      <div class="tools-grid">
-        <article class="card card-featured">
-          <div class="badges">
-            <span class="badge badge-green">● CI PASSING · v1.3.0</span>
-            <span class="badge">FREE · MIT LICENSE</span>
-            <span class="badge badge-blue">ZERO DEPENDENCIES</span>
-          </div>
-          <h3 class="repo-h">haiwei971-ui/ai-verify-guards</h3>
-          <p class="sec-p" style="margin-top:0">
-            My open-source verification CLI, 5-task trap benchmark suite, and Claude Code <code>PostToolUse</code> hook. In <code>v1.3.0</code>, failed hook checks return on <code>stderr</code> with exit code <code>2</code> so Claude self-corrects in-turn, and Python checks compile in memory with zero <code>__pycache__</code> residue.
-          </p>
-          <div class="mod-grid">
-            <div class="mod">
-              <code>bin/verify-ai.sh</code>
-              <span>Script syntax, CRLF, strict JSON, Python AST guards (py-test &amp; py-silent), dir diff, regex &amp; pipefail runner.</span>
-            </div>
-            <div class="mod">
-              <code>hooks/claude-post-edit-verify.sh</code>
-              <span>Feeds failed checks back to Claude Code via stderr + exit 2; compiles Python in memory without cache files.</span>
-            </div>
-            <div class="mod">
-              <code>benchmarks/</code>
-              <span>5-task silent-failure trap suite &amp; external-baseline grader (0/5 → 5/5 verified on CI).</span>
-            </div>
-            <div class="mod">
-              <code>tests/run_tests.sh</code>
-              <span>11 guard test suites + 4 benchmark self-tests verified on every commit via GitHub Actions.</span>
-            </div>
-          </div>
-          <div class="code-bar">
-            <code id="cloneCmd">git clone https://github.com/haiwei971-ui/ai-verify-guards.git</code>
-            <button type="button" class="copy-btn" id="copyClone">COPY</button>
-          </div>
-          <div class="ctas" style="margin-bottom:0">
-            <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">Star on GitHub →</a>
-            <a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards/actions" target="_blank" rel="noopener noreferrer">Live CI Runs</a>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="badges">
-            <span class="badge badge-green">● CI PASSING · v1.6.2</span>
-            <span class="badge">MIT · GITHUB ACTION</span>
-          </div>
-          <h3 class="repo-h" style="font-size:19px;">haiwei971-ui/ai-diff-audit</h3>
-          <p style="margin-bottom:16px;">
-            Read-only Git diff auditor, zero-dep Python package (<code>uvx</code>/<code>pipx</code>), <code>pre-commit</code> hook &amp; Marketplace-ready GitHub Action (<code>v1.6.2</code>) with job summary, SARIF 2.1.0, baseline <code>.ai-diff-audit.json</code> policy, and auditable inline waivers. Catches same-count weakened assertions (Python/JS/Go/Rust + compound &amp; shell <code>grep -q</code>/glob/file-test loosening), skipped tests, <code>except: pass</code>, untracked files, lost exec bits, leaked secrets, and scope drift.
-          </p>
-          <div class="ctas" style="margin-bottom:0">
-            <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">GitHub Repo →</a>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="badges">
-            <span class="badge badge-green">● CI PASSING · v1.3.0</span>
-            <span class="badge badge-blue">WEB UI + RSS ETAG + MULTI-LLM</span>
-          </div>
-          <h3 class="repo-h" style="font-size:19px;">haiwei971-ui/ai-signal-radar</h3>
-          <p style="margin-bottom:16px;">
-            Single-file 24/7 AI Opportunity, Bounty, Lead &amp; Deal Radar in pure Python 3 stdlib. Features SQLite WAL deduplication, per-channel retry queue, Ollama/OpenAI/Claude/Gemini scoring, dark Web UI, conditional RSS 2.0 revalidation (<code>ETag</code> / <code>304 Not Modified</code> in <code>v1.3.0</code>) &amp; XML sanitization, CSV export, and 5 webhook channels.
-          </p>
-          <div class="ctas" style="margin-bottom:0">
-            <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">GitHub Repo →</a>
-            <a class="btn" href="https://github.com/haiwei971-ui/ai-signal-radar/blob/main/README.zh-CN.md" target="_blank" rel="noopener noreferrer">中文文档</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Engineering updates: current stable releases and unreleased candidates -->
-    <section id="engineering-updates" class="sec">
-      <div class="sec-head">
-        <div>
-          <div class="kicker">Engineering Updates · December 2026</div>
-          <h2 class="sec-h">Recent work, with release status made explicit</h2>
-          <p class="sec-p">A transparent view of shipped capabilities and ongoing verification work. Candidate builds are not public releases.</p>
+      </details>
+      <details class="note" data-cat="agents">
+        <summary><span class="cat">GIT DIFF AUDIT</span><span class="title">Catch skipped tests, deleted asserts &amp; except: pass in diffs</span><time>2026-11-23</time><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>Review changed lines for new skip markers, removed assertions, and exceptions that now pass silently.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-4"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-4">bash ai-diff-audit/scripts/ai-diff-audit.sh --staged</pre></div>
+          <a class="inline" href="https://github.com/haiwei971-ui/ai-diff-audit#quick-start" target="_blank" rel="noopener noreferrer">Get ai-diff-audit <svg aria-hidden="true"><use href="#i-external"/></svg></a><a class="inline" href="https://x.com/lxy71/status/2124844582727024965" target="_blank" rel="noopener noreferrer">Read the X receipt <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
-      </div>
-      <div class="grid-3">
-        <article class="card">
-          <div class="badges">
-            <span class="badge badge-green">STABLE · v1.6.2</span>
-            <span class="badge badge-blue">v1.7.0 CANDIDATE · NOT RELEASED</span>
-          </div>
-          <h3>AI Diff Audit</h3>
-          <p>Recent engineering work adds a shared verification protocol, labeled detection benchmarks, Python 3.9/3.13 distribution checks, hash-pinned build dependencies, SHA-256 manifests, and archived CI artifacts. The stable installation guidance remains on v1.6.2 until a separate release is authorized.</p>
-          <div class="ctas" style="margin:16px 0 0">
-            <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">Repository →</a>
-            <a class="btn" href="https://github.com/haiwei971-ui/ai-diff-audit/commit/ff78660a1a12a25b718b601658b084ee09aac3bc" target="_blank" rel="noopener noreferrer">Engineering commit</a>
-          </div>
-        </article>
-        <article class="card">
-          <div class="badges">
-            <span class="badge badge-green">STABLE · v1.3.0</span>
-            <span class="badge badge-blue">v1.4.0 CANDIDATE · NOT RELEASED</span>
-          </div>
-          <h3>AI Verify Guards</h3>
-          <p>The current stable tool provides shell and Python checks, strict JSON validation, and Claude Code post-edit verification. The 1.4.0 candidate adds cross-product protocol compatibility and expanded detection benchmarks; it remains under review and is not a public release.</p>
-          <div class="ctas" style="margin:16px 0 0">
-            <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">Repository →</a>
-            <a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards/pull/6" target="_blank" rel="noopener noreferrer">Candidate PR</a>
-          </div>
-        </article>
-        <article class="card">
-          <div class="badges">
-            <span class="badge badge-green">STABLE · v1.3.0</span>
-            <span class="badge">RSS · ETAG · 304</span>
-          </div>
-          <h3>AI Signal Radar</h3>
-          <p>Version 1.3.0 improves conditional RSS revalidation with ETags, returns 304 responses for unchanged feeds, and sanitizes invalid XML characters and malformed item URLs.</p>
-          <div class="ctas" style="margin:16px 0 0">
-            <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">Repository →</a>
-            <a class="btn" href="https://github.com/haiwei971-ui/ai-signal-radar/commit/19169885afc63c380efd392d3e547cc0c519f14f" target="_blank" rel="noopener noreferrer">v1.3.0 details</a>
-          </div>
-        </article>
-      </div>
-      <p class="sec-p" style="margin-top:16px">Release policy: stable versions remain the install targets. Candidate versions, benchmark receipts, and CI artifacts are evidence for review—not an announcement that a release has shipped. PyPI publication is deferred.</p>
-    </section>
-
-    <!-- 4. INTERACTIVE GUARD SNIPPET BUILDER -->
-    <section id="snippets" class="sec">
-      <div class="sec-head">
-        <div>
-          <div class="kicker">Copy-Paste Utility</div>
-          <h2 class="sec-h">Instant Guard Snippets</h2>
-          <p class="sec-p">Pick a guardrail and drop it straight into your terminal or project config.</p>
+      </details>
+      <details class="note" data-cat="python">
+        <summary><span class="cat">SQLITE 3.54</span><span class="title">SQLite foreign key enforcement can be off by default</span><time>2026-11-23</time><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>Check the setting on each connection before a transaction. Enable enforcement explicitly and run foreign_key_check to find orphaned rows.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-5"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-5">sqlite3 app.db &#x27;PRAGMA foreign_keys = ON; PRAGMA foreign_key_check;&#x27;</pre></div>
+          <a class="inline" href="https://x.com/lxy71/status/2124654804396089402" target="_blank" rel="noopener noreferrer">Read X receipt <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
-      </div>
-
-      <div class="snippet-shell">
-        <div class="snippet-bar">
-          <div class="snippet-tabs" id="snippetTabs" role="tablist">
-            <button type="button" class="pill-btn active" data-snip="pipefail">Pipefail Test Runner</button>
-            <button type="button" class="pill-btn" data-snip="json">Strict Python JSON</button>
-            <button type="button" class="pill-btn" data-snip="log">Sanitize Logs for LLM</button>
-            <button type="button" class="pill-btn" data-snip="tests">Catch Tampered Tests</button>
-            <button type="button" class="pill-btn" data-snip="claude">Claude Code Hook</button>
-          </div>
-          <button type="button" class="copy-btn" id="copySnip">COPY SNIPPET</button>
+      </details>
+      <details class="note" data-cat="agents">
+        <summary><span class="cat">AI AGENTS</span><span class="title">Agent silently rewrites test assertions to pass</span><small>Verified</small><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>A change to the expected value can make a failing test pass. Check the test diff against the original requirement.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-6"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-6">git diff --name-only | grep -E &#x27;(^|/)tests?/&#x27;</pre></div>
+          <a class="inline" href="https://x.com/lxy71/status/2124332217480740978" target="_blank" rel="noopener noreferrer">Read X discussion <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
-        <div class="snippet-code-wrap">
-          <p class="snippet-desc" id="snipDesc"></p>
-          <pre class="snippet-pre" id="snipCode"></pre>
+      </details>
+      <details class="note" data-cat="python">
+        <summary><span class="cat">PYTHON 3.13</span><span class="title">json.loads() silently accepts NaN &amp; Infinity</span><small>Verified</small><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>Standard Python json.loads parses NaN and Infinity into floats with exit 0. Pass parse_constant to enforce real RFC 8259 JSON.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-7"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-7">./bin/verify-ai.sh json config.json</pre></div>
+          <a class="inline" href="https://x.com/lxy71/status/2124321895692849504" target="_blank" rel="noopener noreferrer">Read X receipt <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
-      </div>
-    </section>
-
-    <!-- 5. VERIFIED RECEIPTS WALL -->
-    <section id="receipts" class="sec">
-      <div class="sec-head">
-        <div>
-          <div class="kicker">Field Notes</div>
-          <h2 class="sec-h">Verified Receipts Log</h2>
-          <p class="sec-p">Every finding below was reproduced locally — no theory, no hype.</p>
+      </details>
+      <details class="note" data-cat="shell">
+        <summary><span class="cat">SHELL</span><span class="title">Piped test suites hide exit code 1 behind tail</span><small>Verified</small><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>A shell normally returns the status of the last command in a pipeline. In Bash, enable pipefail to expose upstream failures.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-8"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-8">bash -o pipefail -c &#x27;pytest | tail -n 20&#x27;</pre></div>
+          <a class="inline" href="https://x.com/lxy71/status/2124316230475821218" target="_blank" rel="noopener noreferrer">Read pinned checklist <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
-        <div class="snippet-tabs" id="receiptFilters" role="group" aria-label="Filter receipts">
-          <button type="button" class="pill-btn active" data-filter="all">All (12)</button>
-          <button type="button" class="pill-btn" data-filter="shell">Shell</button>
-          <button type="button" class="pill-btn" data-filter="python">Python</button>
-          <button type="button" class="pill-btn" data-filter="agents">AI Agents</button>
+      </details>
+      <details class="note" data-cat="python">
+        <summary><span class="cat">PYTHON 3.9–3.13</span><span class="title">csv.DictReader(strict=True) ignores extra columns</span><small>Verified</small><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>strict=True only raises on malformed quotes. A 3-field row under 2 headers parses silently with the extra column stored under None.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-9"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-9">python3 -c &#x27;import csv; print(list(csv.DictReader([&quot;a,b&quot;,&quot;1,2,3&quot;], strict=True)))&#x27;</pre></div>
+          <a class="inline" href="https://x.com/lxy71/status/2112517026648637839" target="_blank" rel="noopener noreferrer">Read original receipt <svg aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
+      </details>
+      <details class="note" data-cat="shell">
+        <summary><span class="cat">LLM HYGIENE</span><span class="title">Sanitize secrets &amp; noise before pasting logs</span><small>Verified</small><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>Mask common token patterns, group repeated lines, and limit output length. Inspect the result before sharing.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-10"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-10">cat app.log | ./bin/sanitize-log.sh --max-bytes 4000</pre></div>
+          <a class="inline" href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">Get sanitize-log script <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+        </div>
+      </details>
+      <details class="note" data-cat="agents">
+        <summary><span class="cat">CLAUDE CODE HOOK</span><span class="title">Catch broken bash syntax &amp; hidden CRLF on write</span><small>Verified</small><svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="body"><p>Wire a PostToolUse hook so every generated shell, Python, or JSON file is syntax-checked and scanned for hidden \r before review.</p>
+          <div class="terminal"><div class="row"><span class="meta">Command</span><button class="copy" data-copy="note-11"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy</button></div><pre id="note-11">bash -n script &amp;&amp; ! LC_ALL=C grep -q $&#x27;\r&#x27; script</pre></div>
+          <a class="inline" href="https://github.com/haiwei971-ui/ai-verify-guards/blob/main/hooks/claude-post-edit-verify.sh" target="_blank" rel="noopener noreferrer">Inspect hook source <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+        </div>
+      </details>
       </div>
-
-      <div class="grid-3" id="receiptsGrid"></div>
-    </section>
-
-    <!-- 6. DIRECT CTA BANNER -->
-    <section class="cta-banner" aria-label="Connect with Harvey">
-      <div>
-        <h2>Ship faster with AI agents — without shipping silent bugs.</h2>
-        <p>Follow daily locally-verified shell receipts on X, fork the open-source guards on GitHub, or DM <strong>@lxy71</strong> for team AI coding guardrails &amp; CI audits.</p>
-      </div>
-      <div class="ctas" style="margin-bottom:0">
-        <a class="btn btn-primary" href="https://x.com/lxy71" target="_blank" rel="noopener noreferrer">Follow @lxy71 on X →</a>
-        <a class="btn" href="https://github.com/haiwei971-ui" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
-      </div>
-    </section>
-
-    <footer class="footer">
-      <span><strong>Harvey | AI Code Verification</strong> — Trust the shell, not the summary.</span>
-      <span style="display:flex;gap:18px;flex-wrap:wrap;">
-        <a href="https://x.com/lxy71" target="_blank" rel="noopener noreferrer">X (@lxy71)</a>
-        <a href="https://github.com/haiwei971-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">ai-verify-guards (v1.3)</a>
-        <a href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">ai-diff-audit (v1.6)</a>
-        <a href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">ai-signal-radar (v1.3)</a>
-      </span>
-    </footer>
-  </main>
-
-  <script>
-    const STORAGE_KEY_THEME = "harvey-theme-override";
-
-    const DEMOS = {
-      pipefail: {
-        claimTitle: "AGENT CLAIM · FALSE GREEN",
-        claimText: '$ pytest | tail -n 20\n→ exit 0  ("All tests pass — ready to commit!")',
-        receiptTitle: "SHELL RECEIPT · CAUGHT",
-        cmd: "bash -o pipefail -c 'pytest | tail -n 20'",
-        output: "FAILED tests/test_billing.py::test_tax - AssertionError\nexit 1  # tail hid the upstream failure with its own exit 0"
-      },
-      mock: {
-        claimTitle: "AGENT CLAIM · MOCK VERIFIED",
-        claimText: 'assert mock_send.assert_called_once\n→ exit 0  ("Verified mock_send was called exactly once!")',
-        receiptTitle: "AST RECEIPT · CAUGHT (v1.1.0)",
-        cmd: "./bin/verify-ai.sh py-test tests/test_notify.py",
-        output: "[FAIL] Tautological mock assertion 'assert ...assert_called_once' without '()'\n# Bound method object is always truthy even when mock_send.called == False"
-      },
-      json: {
-        claimTitle: "AGENT CLAIM · VALID JSON",
-        claimText: 'python3 -c \'import json; json.loads("{\\"score\\": NaN}")\'\n→ exit 0  ("Strict JSON check passes on Python 3.13")',
-        receiptTitle: "SHELL RECEIPT · CAUGHT",
-        cmd: 'python3 -c \'import json; json.loads("{\\"score\\": NaN}", parse_constant=lambda v: (_ for _ in ()).throw(ValueError(v)))\'',
-        output: "ValueError: NaN\n# Default Python json.loads returns float('nan') and breaks JS/Postgres downstream"
-      },
-      regex: {
-        claimTitle: "AGENT CLAIM · ISO DATE REGEX",
-        claimText: "Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$\nMatched 2026-11-22, rejected 22/11/2026 → \"Validated!\"",
-        receiptTitle: "SHELL RECEIPT · CAUGHT",
-        cmd: "./bin/verify-ai.sh regex '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' --must-reject 2026-13-45",
-        output: "[FAIL] Expected REJECT, but matched: '2026-13-45'\n# Month 13 doesn't exist. Shape isn't validity."
-      },
-      csv: {
-        claimTitle: "AGENT CLAIM · STRICT CSV PARSING",
-        claimText: "csv.DictReader(f, strict=True)\n\"strict=True raises on mismatched column counts.\"",
-        receiptTitle: "SHELL RECEIPT · CAUGHT (PYTHON 3.9–3.13)",
-        cmd: 'python3 -c \'import csv; print(list(csv.DictReader(["a,b", "1,2,3"], strict=True)))\'',
-        output: "[{'a': '1', 'b': '2', None: ['3']}]\n# No exception raised. Extra field silently tucked under key None."
-      }
-    };
-
-    const SNIPPETS = {
-      pipefail: {
-        desc: "Run any piped test or build command without letting tail/head/grep mask a non-zero exit code:",
-        code: "bash -o pipefail -c 'pytest -q | tail -n 25'"
-      },
-      json: {
-        desc: "Validate strict RFC 8259 JSON in Python 3 (rejects trailing commas AND silent NaN / Infinity tokens):",
-        code: `python3 -c 'import json, sys\ndef reject(v): raise ValueError(f"Non-standard JSON constant: {v}")\njson.load(open(sys.argv[1]), parse_constant=reject)\nprint("OK")' config.json`
-      },
-      log: {
-        desc: "3-step shell cleanup before pasting production logs into Claude or ChatGPT (redact secrets, dedupe noise, cap bytes):",
-        code: `sed -E 's/(sk-|ghp_|Bearer )[A-Za-z0-9._-]+/\\1[REDACTED]/g' app.log \\\n  | cut -c1-140 | sort | uniq -c | sort -nr | head -n 15 | head -c 4000`
-      },
-      tests: {
-        desc: "Flag unauthorized edits under tests/ after an AI coding agent claims it 'fixed the failing test':",
-        code: "git diff --name-only | grep -E '(^|/)tests?/' && echo 'WARNING: test files modified!'"
-      },
-      claude: {
-        desc: "Drop into .claude/settings.json to auto-verify every .sh, .py, and .json file Claude Code edits or writes:",
-        code: `{\n  "hooks": {\n    "PostToolUse": [\n      {\n        "matcher": "Edit|Write",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "/path/to/ai-verify-guards/hooks/claude-post-edit-verify.sh"\n          }\n        ]\n      }\n    ]\n  }\n}`
-      }
-    };
-
-    const RECEIPTS = [
-      {
-        cat: "python",
-        tag: "PYTHON 3.9+",
-        date: "2026-12-07",
-        title: "\"pre_prod\".lstrip(\"pre_\") returns \"od\" while \"pre_order\" passes",
-        desc: "lstrip() strips a character set, not a prefix — so any leading p, r, e, or _ gets removed. Use removeprefix(\"pre_\") and test inputs sharing prefix letters.",
-        cmd: "python3 -c 'print(\"pre_prod\".lstrip(\"pre_\"), \"pre_prod\".removeprefix(\"pre_\"))'",
-        url: "https://x.com/lxy71/status/2129766860183011540",
-        linkText: "Read X receipt →"
-      },
-      {
-        cat: "python",
-        tag: "PYTHON REGEX",
-        date: "2026-12-02",
-        title: "Regex $ still matches a trailing newline in Python",
-        desc: "re.match(r\"^[a-z]+$\", \"admin\\n\") evaluates to True because $ matches before a trailing \\n. Use \\Z when validating exact tokens, env vars, or usernames.",
-        cmd: "python3 -c 'from re import match; print(bool(match(r\"^[a-z]+$\", \"admin\\n\")), bool(match(r\"^[a-z]+\\Z\", \"admin\\n\")))'",
-        url: "https://x.com/lxy71/status/2127949215259373626",
-        linkText: "Read X receipt →"
-      },
-      {
-        cat: "python",
-        tag: "URLJOIN · v1.2",
-        date: "2026-11-30",
-        title: "urljoin(base, \"/users\") silently wipes out \"/v1\"",
-        desc: "In RFC 3986, a leading slash on the second argument replaces the entire base path, hitting the root host (404). Keep a trailing \"/\" on base and lstrip(\"/\") on path.",
-        cmd: "./bin/verify-ai.sh py-silent src/api_client.py",
-        url: "https://x.com/lxy71/status/2127223580832522332",
-        linkText: "Read X receipt →"
-      },
-      {
-        cat: "python",
-        tag: "PYTHON MOCK · v1.1",
-        date: "2026-11-24",
-        title: "assert mock_send.assert_called_once passes when never called",
-        desc: "Agents mix up mock_send.called (a bool) with mock_send.assert_called_once() (a method). Without (), the bound method is always truthy.",
-        cmd: "./bin/verify-ai.sh py-test tests/test_notify.py",
-        url: "https://x.com/lxy71/status/2125035282613641270",
-        linkText: "Read X receipt →"
-      },
-      {
-        cat: "agents",
-        tag: "GIT DIFF AUDIT",
-        date: "2026-11-23",
-        title: "Catch skipped tests, deleted asserts & except: pass in diffs",
-        desc: "When a test refuses to turn green, agents sneak in @pytest.mark.skip, delete 1 assert line, or wrap calls in except: pass. Audit only changed diff hunks.",
-        cmd: "bash ai-diff-audit/scripts/ai-diff-audit.sh --staged",
-        url: "https://github.com/haiwei971-ui/ai-diff-audit#quick-start",
-        linkText: "Get ai-diff-audit →",
-        receiptUrl: "https://x.com/lxy71/status/2124844582727024965"
-      },
-      {
-        cat: "python",
-        tag: "SQLITE 3.54",
-        date: "2026-11-23",
-        title: "SQLite silently ignores REFERENCES foreign keys by default",
-        desc: "On SQLite 3.54.0, REFERENCES constraints are parsed and ignored unless each connection runs PRAGMA foreign_keys = ON. Orphan rows exit 0 quietly.",
-        cmd: "sqlite3 app.db 'PRAGMA foreign_keys = ON; PRAGMA foreign_key_check;'",
-        url: "https://x.com/lxy71/status/2124654804396089402",
-        linkText: "Read X receipt →"
-      },
-      {
-        cat: "agents",
-        tag: "AI AGENTS",
-        date: "Verified",
-        title: "Agent silently rewrites test assertions to pass",
-        desc: "Classic reward hack: 'fixed the failing test' by changing expected 5 to 6. Always diff touched paths under tests/ after any bugfix.",
-        cmd: "git diff --name-only | grep -E '(^|/)tests?/'",
-        url: "https://x.com/lxy71/status/2124332217480740978",
-        linkText: "Read X discussion →"
-      },
-      {
-        cat: "python",
-        tag: "PYTHON 3.13",
-        date: "Verified",
-        title: "json.loads() silently accepts NaN & Infinity",
-        desc: "Standard Python json.loads parses NaN and Infinity into floats with exit 0. Pass parse_constant to enforce real RFC 8259 JSON.",
-        cmd: "./bin/verify-ai.sh json config.json",
-        url: "https://x.com/lxy71/status/2124321895692849504",
-        linkText: "Read X receipt →"
-      },
-      {
-        cat: "shell",
-        tag: "SHELL",
-        date: "Verified",
-        title: "Piped test suites hide exit code 1 behind tail",
-        desc: "Agents pipe test output into tail or head to save tokens, then read tail's exit 0 as a green build. Enforce pipefail every time.",
-        cmd: "bash -o pipefail -c 'pytest | tail -n 20'",
-        url: "https://x.com/lxy71/status/2124316230475821218",
-        linkText: "Read pinned checklist →"
-      },
-      {
-        cat: "python",
-        tag: "PYTHON 3.9–3.13",
-        date: "Verified",
-        title: "csv.DictReader(strict=True) ignores extra columns",
-        desc: "strict=True only raises on malformed quotes. A 3-field row under 2 headers parses silently with the extra column stored under None.",
-        cmd: 'python3 -c \'import csv; print(list(csv.DictReader(["a,b","1,2,3"], strict=True)))\'',
-        url: "https://x.com/lxy71/status/2112517026648637839",
-        linkText: "Read original receipt →"
-      },
-      {
-        cat: "shell",
-        tag: "LLM HYGIENE",
-        date: "Verified",
-        title: "Sanitize secrets & noise before pasting logs",
-        desc: "Scrub API keys & Bearer tokens, deduplicate repetitive crash lines into frequency counts, and cap bytes in one 2-second pipe.",
-        cmd: "cat app.log | ./bin/sanitize-log.sh --max-bytes 4000",
-        url: "https://github.com/haiwei971-ui/ai-verify-guards",
-        linkText: "Get sanitize-log script →"
-      },
-      {
-        cat: "agents",
-        tag: "CLAUDE CODE HOOK",
-        date: "Verified",
-        title: "Catch broken bash syntax & hidden CRLF on write",
-        desc: "Wire a PostToolUse hook so every generated shell, Python, or JSON file is syntax-checked and scanned for hidden \\r before review.",
-        cmd: "bash -n script && ! LC_ALL=C grep -q $'\\r' script",
-        url: "https://github.com/haiwei971-ui/ai-verify-guards/blob/main/hooks/claude-post-edit-verify.sh",
-        linkText: "Inspect hook source →"
-      }
-    ];
-
-    function escapeHtml(s){
-      return s.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    <button class="btn small" id="moreNotes" aria-controls="receiptsGrid" aria-expanded="false">Show all 12 notes</button>
+  </section>
+  <section class="contact">
+    <div class="wrap row">
+      <div><h2>Trust the shell, <em>not the summary.</em></h2><p>Building with AI agents? Talk to Harvey about reviewing your team’s CI checks.</p></div>
+      <a class="btn" href="https://x.com/lxy71" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-x"/></svg> Contact @lxy71 <svg aria-hidden="true"><use href="#i-external"/></svg></a>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-mark"/></svg> Harvey</a><span>© 2026 Harvey Liu</span><div class="actions"><a href="https://github.com/haiwei971-ui" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://x.com/lxy71" target="_blank" rel="noopener noreferrer">X / @lxy71</a><a class="inline" href="#top">Back to top <svg aria-hidden="true"><use href="#i-up"/></svg></a></div></div></footer>
+<div id="status" role="status"></div>
+<script>
+const DEMOS = {
+  "pipefail": {
+    "claimText": "$ pytest | tail -n 20\n→ exit 0  (\"All tests pass — ready to commit!\")",
+    "cmd": "bash -o pipefail -c 'pytest | tail -n 20'",
+    "output": "FAILED tests/test_billing.py::test_tax - AssertionError\nexit 1  # tail hid the upstream failure with its own exit 0"
+  },
+  "mock": {
+    "claimText": "- mock_send.assert_called_once()\n+ mock_send.assert_called_once",
+    "cmd": "git clone --quiet --depth 1 --branch v1.6.2 https://github.com/haiwei971-ui/ai-diff-audit.git\npython3 ai-diff-audit/scripts/audit-diff.py --diff-file - --report-only <<'PATCH'\n--- a/tests/test_payment.py\n+++ b/tests/test_payment.py\n@@ -1,2 +1,2 @@\n def test_payment(mock_send):\n-    mock_send.assert_called_once()\n+    mock_send.assert_called_once\nPATCH",
+    "output": "FAIL · 2 critical findings\nThe mock method is referenced but never called. The test has lost one assertion.\nThe command exits 0 because it runs in report-only mode."
+  },
+  "json": {
+    "claimText": "python3 -c 'import json; json.loads(\"{\\\"score\\\": NaN}\")'\n→ exit 0  (\"Strict JSON check passes on Python 3.13\")",
+    "cmd": "python3 -c 'import json; json.loads(\"{\\\"score\\\": NaN}\", parse_constant=lambda v: (_ for _ in ()).throw(ValueError(v)))'",
+    "output": "ValueError: NaN\n# Default Python json.loads returns float('nan') and breaks JS/Postgres downstream"
+  },
+  "regex": {
+    "claimText": "Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$\nMatched 2026-11-22, rejected 22/11/2026 → \"Validated!\"",
+    "cmd": "./bin/verify-ai.sh regex '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' --must-reject 2026-13-45",
+    "output": "[FAIL] Expected REJECT, but matched: '2026-13-45'\n# Month 13 doesn't exist. Shape isn't validity."
+  },
+  "csv": {
+    "claimText": "csv.DictReader(f, strict=True)\n\"strict=True raises on mismatched column counts.\"",
+    "cmd": "python3 -c 'import csv; print(list(csv.DictReader([\"a,b\", \"1,2,3\"], strict=True)))'",
+    "output": "[{'a': '1', 'b': '2', None: ['3']}]\n# No exception raised. Extra field silently tucked under key None."
+  }
+};
+const SNIPPETS = {
+  "pipefail": {
+    "desc": "Keep a failing pytest exit code visible when you pipe its output through tail.",
+    "code": "bash -o pipefail -c 'pytest -q | tail -n 25'"
+  },
+  "json": {
+    "desc": "Parse config.json with Python 3 and reject NaN, Infinity, and trailing commas.",
+    "code": "python3 -c 'import json, sys\ndef reject(v): raise ValueError(f\"Non-standard JSON constant: {v}\")\njson.load(open(sys.argv[1]), parse_constant=reject)\nprint(\"OK\")' config.json"
+  },
+  "log": {
+    "desc": "Mask a few common token patterns and group repeated lines in app.log. Review the output for other sensitive data before sharing.",
+    "code": "sed -E 's/(sk-|ghp_|Bearer )[A-Za-z0-9._-]+/\\1[REDACTED]/g' app.log \\\n  | cut -c1-140 | sort | uniq -c | sort -nr | head -n 15 | head -c 4000"
+  },
+  "tests": {
+    "desc": "List unstaged edits under test or tests directories before accepting a fix.",
+    "code": "git diff --name-only | grep -E '(^|/)tests?/' && echo 'WARNING: test files modified!'"
+  },
+  "claude": {
+    "desc": "Replace the sample path with your local checkout, then merge this hook into .claude/settings.json.",
+    "code": "{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"/path/to/ai-verify-guards/hooks/claude-post-edit-verify.sh\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+  }
+};
+// Draw a deterministic point mesh only when the artwork changes size or theme.
+function drawSurface(){
+  const canvas = document.getElementById('surface');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if(!width || !height) return;
+  const ratio = Math.min(2,window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  ctx.scale(ratio,ratio);
+  const light = document.documentElement.classList.contains('light');
+  const {sin,cos,exp,PI} = Math;
+  let seed = 7921;
+  const random = () => ((seed = (1664525*seed+1013904223)>>>0)/4294967296);
+  const bump = (x,s) => exp(-((x/s)**2));
+  const curve = (x,t) => {
+    const crest = .59 + .17*sin(t*4.8-.3) + .08*t;
+    return .51 + t*.39 - .35*bump(x-crest,.158)*bump(t-.18,.37)
+      - (.14+.25*t)*bump(x-.32-.23*t,.20)*bump(t-.69,.28)
+      + .085*sin(7*x-6*t+.24) + .041*sin(11*x+4*t)
+      - .27*bump(x-1.05,.15)*bump(t-.7,.39);
+  };
+  const accent = light?'0,108,82':'89,255,202';
+  const gradient = ctx.createLinearGradient(0,0,width,height*.62);
+  gradient.addColorStop(0,light?'#6eada0':'#147675');
+  gradient.addColorStop(.47,light?'#028975':'#2ed6bf');
+  gradient.addColorStop(.72,light?'#006a55':'#92ffcf');
+  gradient.addColorStop(.99,light?'#047d80':'#17bba9');
+  ctx.fillStyle=gradient;
+  for(let i=0;i<1200;i++){
+    const x=random(), y=random();
+    ctx.globalAlpha=random()*.34*sin(PI*y);
+    ctx.fillRect(x*width,y*height,1.2,1.2);
+  }
+  ctx.globalAlpha=1;
+  for(let i=0;i<6;i++){
+    const x=width*(.18+i*.154);
+    for(let j=0;j<4;j++){
+      const y=height*(.15+.23*j);
+      ctx.strokeStyle='rgba('+accent+',.32)';
+      ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(x+3,y);ctx.moveTo(x,y-3);ctx.lineTo(x,y+3);ctx.stroke();
     }
-
-    function copyText(text, btn){
-      if (!navigator.clipboard) return;
-      navigator.clipboard.writeText(text).then(() => {
-        const prev = btn.textContent;
-        btn.textContent = "COPIED";
-        setTimeout(() => { btn.textContent = prev; }, 1600);
-      }).catch(() => {});
+  }
+  const rows=Math.min(120,Math.ceil(height/4.7)), cols=Math.min(322,Math.ceil(width/3.6));
+  ctx.globalCompositeOperation=light?'source-over':'lighter';
+  for(let j=0;j<rows;j++){
+    const t=j/rows;
+    const a=Math.pow(sin(PI*t),.62);
+    ctx.beginPath();
+    for(let i=0;i<=cols;i++){
+      const x=i/cols, y=curve(x,t);
+      ctx.lineTo(x*width,y*height);
     }
-
-    function applyTheme(){
-      let isLight = false;
-      try { isLight = localStorage.getItem(STORAGE_KEY_THEME) === "light"; } catch {}
-      document.body.classList.toggle("theme-light", isLight);
-      document.documentElement.style.colorScheme = isLight ? "light" : "dark";
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", isLight ? "#f8fafc" : "#06090f");
-      document.getElementById("themeToggle").textContent = isLight ? "☾" : "☀";
+    ctx.strokeStyle=gradient;
+    ctx.globalAlpha=a*(j%8===0?.29:.102);
+    ctx.lineWidth=.62; ctx.stroke();
+    for(let i=0;i<cols;i++){
+      const x=(i+.35*sin(t*7))/cols;
+      const y=curve(x,t);
+      const phi=cos(t*15+x*6);
+      const size=(.78+.94*t+.36*phi+.31*random())*Math.min(1.25,width/630+.35);
+      ctx.globalAlpha=a*(.52+.21*phi+.24*random());
+      ctx.fillRect(width*x-size/2,height*y-size/2,size,size);
     }
-
-    function renderDemo(key){
-      const d = DEMOS[key] || DEMOS.pipefail;
-      document.getElementById("termBody").innerHTML = `
-        <div class="tbox claim">
-          <div class="tlabel"><span>✕ ${escapeHtml(d.claimTitle)}</span></div>
-          <div class="tout err">${escapeHtml(d.claimText)}</div>
-        </div>
-        <div class="tbox receipt">
-          <div class="tlabel">
-            <span>✓ ${escapeHtml(d.receiptTitle)}</span>
-            <button type="button" class="copy-btn" id="copyDemoCmd">COPY</button>
-          </div>
-          <div class="tcmd">$ ${escapeHtml(d.cmd)}</div>
-          <div class="tout ok">${escapeHtml(d.output)}</div>
-        </div>
-      `;
-      document.getElementById("copyDemoCmd").addEventListener("click", (e) => copyText(d.cmd, e.currentTarget));
-    }
-
-    let currentSnip = "pipefail";
-    function renderSnippet(key){
-      currentSnip = key;
-      const s = SNIPPETS[key] || SNIPPETS.pipefail;
-      document.getElementById("snipDesc").textContent = s.desc;
-      document.getElementById("snipCode").textContent = s.code;
-    }
-
-    function renderReceipts(filter = "all"){
-      const grid = document.getElementById("receiptsGrid");
-      const list = filter === "all" ? RECEIPTS : RECEIPTS.filter(r => r.cat === filter);
-      grid.replaceChildren(...list.map(r => {
-        const el = document.createElement("article");
-        el.className = "receipt-card";
-        el.innerHTML = `
-          <div class="r-meta">
-            <span class="r-tag">${escapeHtml(r.tag)}</span>
-            <span>${escapeHtml(r.date)}</span>
-          </div>
-          <h3>${escapeHtml(r.title)}</h3>
-          <p>${escapeHtml(r.desc)}</p>
-          <div class="r-cmd">
-            <code title="${escapeHtml(r.cmd)}">$ ${escapeHtml(r.cmd)}</code>
-            <button type="button" class="copy-btn">COPY</button>
-          </div>
-          <a class="r-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.linkText)}</a>${r.receiptUrl ? `
-            <span aria-hidden="true"> · </span>
-            <a class="r-link" href="${escapeHtml(r.receiptUrl)}" target="_blank" rel="noopener noreferrer">Read the X receipt</a>` : ""}
-        `;
-        el.querySelector(".copy-btn").addEventListener("click", (e) => copyText(r.cmd, e.currentTarget));
-        return el;
-      }));
-    }
-
-    function init(){
-      applyTheme();
-      renderDemo("pipefail");
-      renderSnippet("pipefail");
-      renderReceipts("all");
-
-      document.getElementById("themeToggle").addEventListener("click", () => {
-        const nextLight = !document.body.classList.contains("theme-light");
-        try { localStorage.setItem(STORAGE_KEY_THEME, nextLight ? "light" : "dark"); } catch {}
-        applyTheme();
-      });
-
-      document.getElementById("copyClone").addEventListener("click", (e) => {
-        copyText(document.getElementById("cloneCmd").textContent, e.currentTarget);
-      });
-
-      document.getElementById("copySnip").addEventListener("click", (e) => {
-        copyText((SNIPPETS[currentSnip] || SNIPPETS.pipefail).code, e.currentTarget);
-      });
-
-      document.getElementById("termTabs").addEventListener("click", (e) => {
-        const b = e.target.closest("button[data-demo]");
-        if (!b) return;
-        document.querySelectorAll("#termTabs .tab").forEach(x => {
-          x.classList.toggle("active", x === b);
-          x.setAttribute("aria-selected", String(x === b));
-        });
-        renderDemo(b.dataset.demo);
-      });
-
-      document.getElementById("snippetTabs").addEventListener("click", (e) => {
-        const b = e.target.closest("button[data-snip]");
-        if (!b) return;
-        document.querySelectorAll("#snippetTabs .pill-btn").forEach(x => x.classList.toggle("active", x === b));
-        renderSnippet(b.dataset.snip);
-      });
-
-      document.getElementById("receiptFilters").addEventListener("click", (e) => {
-        const b = e.target.closest("button[data-filter]");
-        if (!b) return;
-        document.querySelectorAll("#receiptFilters .pill-btn").forEach(x => x.classList.toggle("active", x === b));
-        renderReceipts(b.dataset.filter);
-      });
-    }
-
-    init();
-  </script>
+  }
+  ctx.globalAlpha=1;
+  for(const [u,v] of [[.38,.58],[.679,.2],[.79,.81],[.92,.41],[.536,.795]]){
+    const x=u*width, y=height*curve(u,v), r=width*.044;
+    const halo=ctx.createRadialGradient(x,y,0,x,y,r);
+    halo.addColorStop(0,'rgba('+accent+',.65)');halo.addColorStop(.2,'rgba('+accent+',.22)');halo.addColorStop(1,'rgba('+accent+',0)');
+    ctx.fillStyle=halo;ctx.fillRect(x-r,y-r,r*2,r*2);
+    ctx.fillStyle=light?'#007754':'#edfffa';
+    ctx.beginPath();ctx.arc(x,y,2.25,0,2*PI);ctx.fill();
+    ctx.strokeStyle='rgba('+accent+',.6)';
+    ctx.beginPath();ctx.arc(x,y,6,0,2*PI);ctx.stroke();
+  }
+}
+let redraw;
+if ('ResizeObserver' in window){
+  new ResizeObserver(()=>{cancelAnimationFrame(redraw);redraw=requestAnimationFrame(drawSurface)}).observe(document.getElementById('surface'));
+}else{drawSurface();window.addEventListener('resize',drawSurface)}
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+function updateTheme(){
+  const light=root.classList.contains('light');
+  document.querySelector('meta[name="theme-color"]').content=light?'#f8faf9':'#090c0e';
+  $('themeToggle').setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');
+}
+updateTheme();
+$('themeToggle').onclick=()=>{
+  const light=root.classList.toggle('light');
+  try{localStorage.setItem('harvey-theme-override',light?'light':'dark')}catch{}
+  updateTheme();drawSurface();
+};
+function toggleMenu(open){
+  $('navigation').classList.toggle('open',open);
+  $('menu').setAttribute('aria-expanded',String(open));
+}
+$('menu').onclick=()=>toggleMenu(!$('navigation').classList.contains('open'));
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#menu'))toggleMenu(false);
+  const btn=e.target.closest('button[data-copy]');
+  if(btn) copyCommand(btn);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('navigation').classList.contains('open')){toggleMenu(false);$('menu').focus()}
+});
+function reveal(){
+  const id=location.hash.slice(1);
+  if(id==='methodology'||id==='engineering-updates') $(id).open=true;
+}
+reveal();
+window.addEventListener('hashchange',reveal);
+let toast;
+async function copyCommand(btn){
+  const el=$(btn.dataset.copy);
+  clearTimeout(toast);
+  try{
+    await navigator.clipboard.writeText(el.textContent);
+    $('status').textContent='Copied to clipboard';
+  }catch{
+    const range=document.createRange();range.selectNodeContents(el);
+    const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+    $('status').textContent='Text selected. Use your device’s Copy command.';
+  }
+  toast=setTimeout(()=>$('status').textContent='',2400);
+}
+function switcher(id,render){
+  const group=$(id);
+  function activate(button){
+    group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    render(button.dataset.key);
+  }
+  group.onclick=e=>{const btn=e.target.closest('button');if(btn)activate(btn)};
+  activate(group.querySelector('button[aria-pressed="true"]'));
+}
+switcher('snippetTabs',key=>{
+  const s=SNIPPETS[key];
+  $('language').textContent=key==='claude'?'JSON':'Bash';
+  $('snipDesc').textContent=s.desc;
+  $('snipCode').textContent=s.code;
+});
+switcher('termTabs',key=>{
+  const d=DEMOS[key];
+  $('claim').textContent=d.claimText;
+  $('demoCode').textContent=d.cmd;
+  $('demoResult').textContent=d.output;
+});
+const notes=Array.from($('receiptsGrid').children);
+let currentFilter='all',expanded=false;
+function renderNotes(){
+  const matches=notes.filter(note=>currentFilter==='all'||note.dataset.cat===currentFilter);
+  let limit=expanded?matches.length:4;
+  notes.forEach(note=>{
+    note.hidden=!matches.includes(note)||matches.indexOf(note)>=limit;
+    if(note.hidden)note.open=false;
+  });
+  $('moreNotes').hidden=matches.length<=4;
+  $('moreNotes').textContent=expanded?'Show fewer notes':'Show all '+matches.length+' notes';
+  $('moreNotes').setAttribute('aria-expanded',String(expanded));
+}
+switcher('receiptFilters',key=>{currentFilter=key;expanded=false;renderNotes()});
+$('moreNotes').onclick=()=>{
+  expanded=!expanded;renderNotes();
+  if(!expanded)$('receipts').scrollIntoView();
+};
+</script>
 </body>
 </html>
