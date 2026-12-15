@@ -520,13 +520,14 @@
       color:var(--accent);
     }
 
-    /* Open Source & Pro Kit Bento */
-    .bento-2{
+    /* Open Source & Tooling */
+    .tools-grid{
       display:grid;
-      grid-template-columns:1.22fr 0.78fr;
+      grid-template-columns:repeat(2, minmax(0, 1fr));
       gap:20px;
     }
     .card-featured{
+      grid-column:1 / -1;
       border-color:var(--accent-border);
       background:
         radial-gradient(500px 240px at 100% 0%, rgba(34, 197, 94, 0.11), transparent 65%),
@@ -601,29 +602,6 @@
       margin-bottom:18px;
     }
     .code-bar code{ min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#e2e8f0; }
-    .check-list{
-      list-style:none;
-      padding:0;
-      margin:16px 0 22px;
-      display:flex;
-      flex-direction:column;
-      gap:10px;
-    }
-    .check-list li{
-      display:flex;
-      align-items:flex-start;
-      gap:9px;
-      font-size:13.5px;
-      line-height:1.52;
-      color:var(--text-2);
-    }
-    .check-list li::before{
-      content:"✓";
-      font-family:var(--mono);
-      font-weight:700;
-      color:var(--accent);
-      flex:none;
-    }
 
     /* Interactive Snippet Builder */
     .snippet-shell{
@@ -788,8 +766,10 @@
     @media (max-width: 960px){
       .hero{ grid-template-columns:minmax(0, 1fr); gap:30px; margin-bottom:64px; }
       .grid-3{ grid-template-columns:minmax(0, 1fr); }
-      .bento-2{ grid-template-columns:minmax(0, 1fr); }
       .nav-links{ display:none; }
+    }
+    @media (max-width: 720px){
+      .tools-grid{ grid-template-columns:minmax(0, 1fr); }
     }
     @media (max-width: 640px){
       .wrap, .nav-in{ width:calc(100% - 28px); }
@@ -906,7 +886,7 @@
       </div>
     </section>
 
-    <!-- 3. OPEN SOURCE & PRO KIT -->
+    <!-- 3. OPEN SOURCE & TOOLING -->
     <section id="open-source" class="sec">
       <div class="sec-head">
         <div>
@@ -916,7 +896,7 @@
         </div>
       </div>
 
-      <div class="bento-2">
+      <div class="tools-grid">
         <article class="card card-featured">
           <div class="badges">
             <span class="badge badge-green">● CI PASSING · v1.3.0</span>
@@ -951,31 +931,10 @@
           </div>
           <div class="ctas" style="margin-bottom:0">
             <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">Star on GitHub →</a>
-            <a class="btn" href="https://www.agensi.io/skills/ai-verify-guards" target="_blank" rel="noopener noreferrer">Agensi Free Skill</a>
             <a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards/actions" target="_blank" rel="noopener noreferrer">Live CI Runs</a>
           </div>
         </article>
 
-        <article class="card">
-          <div class="badges">
-            <span class="badge badge-blue">AGENSI SKILLS HUB</span>
-            <span class="badge badge-green">2 FREE · PRO $9</span>
-          </div>
-          <h3 style="font-size:21px;margin:0 0 8px;">Verified Agent Skills &amp; Pro Guards</h3>
-          <p>
-            Install my security-scanned <code>SKILL.md</code> bundles directly into Claude Code, Cursor, Codex, and 20+ coding agents on Agensi:
-          </p>
-          <ul class="check-list">
-            <li><strong>AI Verify Guards (Free)</strong> — Shell, strict JSON, CRLF, <code>pipefail</code> &amp; log sanitizer guards</li>
-            <li><strong>AI Diff Audit (Free)</strong> — Read-only <code>git diff</code> auditor catching skipped tests, deleted assertions &amp; <code>except: pass</code></li>
-            <li><strong>Test Integrity Guard Pro ($9)</strong> — AST-level 4-tier assertion strength comparison for pytest/unittest &amp; Jest/Vitest + Claude Code <code>Stop</code> hook</li>
-            <li><strong>Safe Context Scrubber Pro ($9)</strong> — Reversible <code>chmod 600</code> secret vault &amp; chronological stack-trace deduplicator</li>
-          </ul>
-          <a class="btn btn-primary" style="width:100%" href="https://www.agensi.io/creators/harvey-liu" target="_blank" rel="noopener noreferrer">Browse Skills on Agensi →</a>
-        </article>
-      </div>
-
-      <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:20px;">
         <article class="card">
           <div class="badges">
             <span class="badge badge-green">● CI PASSING · v1.6.2</span>
@@ -987,7 +946,6 @@
           </p>
           <div class="ctas" style="margin-bottom:0">
             <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">GitHub Repo →</a>
-            <a class="btn" href="https://www.agensi.io/skills/ai-diff-audit" target="_blank" rel="noopener noreferrer">Agensi Free Skill</a>
           </div>
         </article>
 
@@ -1125,7 +1083,6 @@
         <a href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">ai-verify-guards (v1.3)</a>
         <a href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">ai-diff-audit (v1.6)</a>
         <a href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">ai-signal-radar (v1.3)</a>
-        <a href="https://www.agensi.io/creators/harvey-liu" target="_blank" rel="noopener noreferrer">Agensi Skills</a>
       </span>
     </footer>
   </main>
