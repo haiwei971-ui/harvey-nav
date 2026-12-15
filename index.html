@@ -270,6 +270,15 @@ footer .inline{font-size:13px}
   .version{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(min-width:741px){
+  @supports(grid-template-rows:subgrid){
+    .card{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:0;grid-template-columns:minmax(0,1fr)}
+    .card .actions{align-self:end}
+    .clone{align-self:stretch}
+  }
+}
+@media(min-width:1000px) and (max-width:1150px){.clone code{font-size:11px}}
+@media(max-width:354px){h1{font-size:10.6vw}}
 </style>
 </head>
 <body id="top">
