@@ -163,6 +163,7 @@ pre{font:14px/1.72 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #moreNotes{margin:18px auto 0;display:flex}
 .contact{padding:75px 0;background:radial-gradient(ellipse at 90% 140%,#25e29913,transparent 60%)}
 .contact h2{font-size:clamp(32px,3vw,44px);margin:0 0 14px}
+.contact .offer{max-width:660px}.contact .offer p+p{margin-top:12px}.contact .offer ul{margin:14px 0 0;padding:0;list-style:none;color:var(--soft)}.contact .offer li{padding-left:22px;position:relative;margin-top:8px}.contact .offer li::before{content:"—";position:absolute;left:0;color:var(--mint)}.contact .offer .free{margin-top:16px;color:var(--text);font-weight:600}
 .contact .row,footer .wrap{gap:26px;flex-wrap:wrap}
 footer{border-top:1px solid var(--line);padding:30px 0 38px;font-size:13px;color:var(--muted)}
 footer .brand{font-size:20px;color:var(--text)}
@@ -503,7 +504,15 @@ footer .inline{font-size:13px}
   </section>
   <section class="contact">
     <div class="wrap row">
-      <div><h2>Trust the shell, <em>not the summary.</em></h2><p>Building with AI agents? Talk to Harvey about reviewing your team’s CI checks.</p></div>
+      <div class="offer"><h2>Trust the shell, <em>not the summary.</em></h2>
+      <p>Building with AI agents? Get your team’s CI checks reviewed.</p>
+      <p>Your CI is green. That tells you the tests ran — not that they can still fail. I review a team’s CI setup the way I review AI-generated diffs: by trying to break it. You get a short report listing which checks can pass while the code is broken, each with a runnable repro and the smallest fix that closes the hole.</p>
+      <ul>
+        <li>Send your workflow files and test command — no repo access needed to start</li>
+        <li>Findings come with evidence: the exact change that slips through, shown, not summarized</li>
+        <li>Fixed scope, async, in writing</li>
+      </ul>
+      <p class="free">First three teams: free, in exchange for a public write-up of what we find.</p></div>
       <a class="btn" href="https://x.com/lxy71" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-x"/></svg> Contact @lxy71 <svg aria-hidden="true"><use href="#i-external"/></svg></a>
     </div>
   </section>
