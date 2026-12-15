@@ -1008,6 +1008,56 @@
       </div>
     </section>
 
+    <!-- Engineering updates: current stable releases and unreleased candidates -->
+    <section id="engineering-updates" class="sec">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">Engineering Updates · December 2026</div>
+          <h2 class="sec-h">Recent work, with release status made explicit</h2>
+          <p class="sec-p">A transparent view of shipped capabilities and ongoing verification work. Candidate builds are not public releases.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="badges">
+            <span class="badge badge-green">STABLE · v1.6.2</span>
+            <span class="badge badge-blue">v1.7.0 CANDIDATE · NOT RELEASED</span>
+          </div>
+          <h3>AI Diff Audit</h3>
+          <p>Recent engineering work adds a shared verification protocol, labeled detection benchmarks, Python 3.9/3.13 distribution checks, hash-pinned build dependencies, SHA-256 manifests, and archived CI artifacts. The stable installation guidance remains on v1.6.2 until a separate release is authorized.</p>
+          <div class="ctas" style="margin:16px 0 0">
+            <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-diff-audit" target="_blank" rel="noopener noreferrer">Repository →</a>
+            <a class="btn" href="https://github.com/haiwei971-ui/ai-diff-audit/commit/ff78660a1a12a25b718b601658b084ee09aac3bc" target="_blank" rel="noopener noreferrer">Engineering commit</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="badges">
+            <span class="badge badge-green">STABLE · v1.3.0</span>
+            <span class="badge badge-blue">v1.4.0 CANDIDATE · NOT RELEASED</span>
+          </div>
+          <h3>AI Verify Guards</h3>
+          <p>The current stable tool provides shell and Python checks, strict JSON validation, and Claude Code post-edit verification. The 1.4.0 candidate adds cross-product protocol compatibility and expanded detection benchmarks; it remains under review and is not a public release.</p>
+          <div class="ctas" style="margin:16px 0 0">
+            <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-verify-guards" target="_blank" rel="noopener noreferrer">Repository →</a>
+            <a class="btn" href="https://github.com/haiwei971-ui/ai-verify-guards/pull/6" target="_blank" rel="noopener noreferrer">Candidate PR</a>
+          </div>
+        </article>
+        <article class="card">
+          <div class="badges">
+            <span class="badge badge-green">STABLE · v1.3.0</span>
+            <span class="badge">RSS · ETAG · 304</span>
+          </div>
+          <h3>AI Signal Radar</h3>
+          <p>Version 1.3.0 improves conditional RSS revalidation with ETags, returns 304 responses for unchanged feeds, and sanitizes invalid XML characters and malformed item URLs.</p>
+          <div class="ctas" style="margin:16px 0 0">
+            <a class="btn btn-primary" href="https://github.com/haiwei971-ui/ai-signal-radar" target="_blank" rel="noopener noreferrer">Repository →</a>
+            <a class="btn" href="https://github.com/haiwei971-ui/ai-signal-radar/commit/19169885afc63c380efd392d3e547cc0c519f14f" target="_blank" rel="noopener noreferrer">v1.3.0 details</a>
+          </div>
+        </article>
+      </div>
+      <p class="sec-p" style="margin-top:16px">Release policy: stable versions remain the install targets. Candidate versions, benchmark receipts, and CI artifacts are evidence for review—not an announcement that a release has shipped. PyPI publication is deferred.</p>
+    </section>
+
     <!-- 4. INTERACTIVE GUARD SNIPPET BUILDER -->
     <section id="snippets" class="sec">
       <div class="sec-head">
